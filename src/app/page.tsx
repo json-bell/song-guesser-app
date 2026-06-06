@@ -1,10 +1,12 @@
-import Image from "next/image";
 import styles from "./page.module.css";
+import GameArea from "./components/game-area/game-area";
 
 export default function Home() {
   return (
     <div className={styles.page}>
-      <main className={styles.main}>Hello world</main>
+      <main className={styles.main}>
+        <GameArea />
+      </main>
     </div>
   );
 }
