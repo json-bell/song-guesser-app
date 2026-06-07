@@ -1,7 +1,7 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 type WordState = {
   len: number;
@@ -229,15 +229,18 @@ const GameArea = () => {
               : "";
           const word = gameState.words[token.tokenId];
           return (
-            <>
+            <Fragment key={token.tokenId}>
               {prefix}
-              <span
-                key={token.tokenId}
-                style={{ backgroundColor: "#333", borderRadius: "4px" }}
-              >
-                {"_".repeat(word.len)}
+              <span className="relative bg-[#333] rounded-[4px] hover:[&>span]:opacity-100 active:[&>span]:opacity-100">
+                {word.closestGuess || "_".repeat(word.len)}
+                <span className="text-center absolute inset-0 opacity-0 bg-[#222] transition-opacity ease-in-out rounded-[4px]">
+                  {word.closestGuess &&
+                    word.similarity &&
+                    Math.floor(word.similarity * 100) / 100}
+                  ({word.len})
+                </span>
               </span>
-            </>
+            </Fragment>
           );
         })}
       </div>
