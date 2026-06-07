@@ -1,5 +1,6 @@
 "use client";
 
+import apiClient from "@/libs/apiClient";
 import { useEffect, useState } from "react";
 
 type WordState = {
@@ -39,26 +40,8 @@ type GameState = {
 };
 
 async function fetchSong(songId: number): Promise<SongLayout> {
-  return {
-    songId: 170,
-    titleTokens: [
-      { tokenId: 0, len: 3, type: "titleWord" }, // How
-      { tokenId: 1, len: 3, type: "titleWord" }, // Are
-      { tokenId: 2, len: 3, type: "titleWord" }, // You
-      // { tokenId: 3, type: "formatting", text: "*" }, // Formatting in the title?
-    ],
-    tokens: [
-      { tokenId: 0, type: "word", len: 3 }, // How
-      { tokenId: 1, type: "word", len: 3 }, // are
-      { tokenId: 2, type: "word", len: 3 }, // you
-      { tokenId: 3, type: "word", len: 5 }, // today
-      { tokenId: 4, type: "formatting", text: "?\n" },
-      { tokenId: 5, type: "word", len: 2 }, // I'm
-      { tokenId: 6, type: "word", len: 5 }, // doing
-      { tokenId: 7, type: "word", len: 4 }, // just
-      { tokenId: 8, type: "word", len: 4 }, // fine
-    ],
-  };
+  const response = await apiClient.get<SongLayout>(`/start?songId=${songId}`);
+  return response.data;
 }
 
 function getInitialStateFromLayout(layout: SongLayout): GameState {
@@ -90,14 +73,20 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
   };
 }
 
+const THRESHOLD = 0.6;
+
+type GuessResponse = {
+  similarities: { wordId: number; similarityValue: number }[];
+  correct: { wordId: number; text: string }[];
+};
 async function fetchWordGuessResults(
   songId: number,
   guess: string,
-): Promise<{
-  similarities: { wordId: number; similarityValue: number }[];
-  correct: { wordId: number; text: string }[];
-}> {
-  return { correct: [], similarities: [] };
+): Promise<GuessResponse> {
+  const response = await apiClient.get<GuessResponse>(
+    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`,
+  );
+  return response.data;
 }
 
 async function onWordGuess({
@@ -178,7 +167,8 @@ const GameArea = () => {
 
       setSongLayout(initialLayout);
 
-      setGameState(getInitialStateFromLayout(initialLayout));
+      const initialGameState = getInitialStateFromLayout(initialLayout);
+      setGameState(initialGameState);
     }
     initialiseGame();
   }, []);
@@ -228,7 +218,7 @@ const GameArea = () => {
           return <span key={tokenId}>{`${prefix}<${len}>`}</span>;
         })}
       </div>
-      <div>
+      <div style={{ whiteSpace: "pre-wrap" }}>
         {songLayout.tokens.map((token, index) => {
           if (token.type === "formatting") {
             return token.text;
@@ -237,9 +227,18 @@ const GameArea = () => {
             index !== 0 && songLayout.tokens[index - 1].type === "word"
               ? " "
               : "";
-          // else token.type === "word"
           const word = gameState.words[token.tokenId];
-          return <span key={token.tokenId}>{`${prefix}<${word.len}>`}</span>;
+          return (
+            <>
+              {prefix}
+              <span
+                key={token.tokenId}
+                style={{ backgroundColor: "#333", borderRadius: "4px" }}
+              >
+                {"_".repeat(word.len)}
+              </span>
+            </>
+          );
         })}
       </div>
     </div>
