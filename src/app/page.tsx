@@ -1,5 +1,5 @@
 import styles from "./page.module.css";
-import GameArea from "./components/game-area/game-area";
+import GameArea from "../components/game-area/game-area";
 
 export default function Home() {
   return (

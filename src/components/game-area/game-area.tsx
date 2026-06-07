@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type WordState = {
   len: number;
+  guessIsCorrect: boolean;
   closestGuess: null | string;
   similarity: null | number;
 };
@@ -65,7 +66,12 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
     title: Object.fromEntries(
       layout.titleTokens.map((token): [number, WordState] => [
         token.tokenId,
-        { closestGuess: null, len: token.len, similarity: -1 },
+        {
+          closestGuess: null,
+          len: token.len,
+          similarity: -1,
+          guessIsCorrect: false,
+        },
       ]),
     ),
     words: Object.fromEntries(
@@ -77,6 +83,7 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
             closestGuess: null,
             len,
             similarity: -1,
+            guessIsCorrect: false,
           },
         ]),
     ),
@@ -106,11 +113,7 @@ async function onWordGuess({
 }) {
   const results = await fetchWordGuessResults(songId, guess);
 
-  const updates: {
-    wordId: number;
-    closestGuess: string;
-    similarity: number;
-  }[] = [];
+  const updates: (WordState & { wordId: number })[] = [];
   for (const similarityRes of results.similarities) {
     const wordId = similarityRes.wordId;
     const currWordState = gameState.words[wordId];
@@ -125,15 +128,20 @@ async function onWordGuess({
       wordId,
       closestGuess: guess,
       similarity: similarityRes.similarityValue,
+      guessIsCorrect: false,
+      len: currWordState.len,
     });
   }
 
   for (const reveal of results.correct) {
     const wordId = reveal.wordId;
+    const currWordState = gameState.words[wordId];
     updates.push({
       wordId,
       closestGuess: reveal.text,
       similarity: 1,
+      guessIsCorrect: true,
+      len: currWordState.len,
     });
   }
 
@@ -145,12 +153,8 @@ async function onWordGuess({
         ...currGameState,
       };
       const newWords = { ...currGameState.words };
-      for (const update of updates) {
-        newWords[update.wordId] = {
-          closestGuess: update.closestGuess,
-          len: currGameState.words[update.wordId].len,
-          similarity: update.similarity,
-        };
+      for (const { wordId, ...newWordState } of updates) {
+        newWords[wordId] = newWordState;
       }
 
       return newGameState;
@@ -183,7 +187,6 @@ const GameArea = () => {
     return <div>Loading...</div>;
   }
 
-  console.log({ songLayout, gameState });
   return (
     <div>
       <form
@@ -207,7 +210,7 @@ const GameArea = () => {
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
         />
-        <button>Guess word</button>
+        <button type="submit">Submit</button>
       </form>
       <fieldset>
         <legend>Past guesses ({pastGuesses.length}):</legend>
