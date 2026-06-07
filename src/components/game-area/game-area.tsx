@@ -76,8 +76,8 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
 const THRESHOLD = 0.6;
 
 type GuessResponse = {
-  similarities: { wordId: number; similarityValue: number }[];
-  correct: { wordId: number; text: string }[];
+  similarities: { token_id: number; value: number; guess: string }[];
+  correct: { token_id: number; text: string; guess: string }[];
 };
 async function fetchWordGuessResults(
   songId: number,
@@ -102,31 +102,32 @@ async function onWordGuess({
 }) {
   const results = await fetchWordGuessResults(songId, guess);
 
-  const updates: (WordState & { wordId: number })[] = [];
+  const updates: (WordState & { tokenId: number })[] = [];
   for (const similarityRes of results.similarities) {
-    const wordId = similarityRes.wordId;
-    const currWordState = gameState.words[wordId];
+    const tokenId = similarityRes.token_id;
+    const currWordState = gameState.words[tokenId];
     if (
       currWordState.similarity &&
-      currWordState.similarity >= similarityRes.similarityValue
-    )
+      currWordState.similarity >= similarityRes.value
+    ) {
       continue;
+    }
 
     // else better similarity - update
     updates.push({
-      wordId,
+      tokenId,
       closestGuess: guess,
-      similarity: similarityRes.similarityValue,
+      similarity: similarityRes.value,
       guessIsCorrect: false,
       len: currWordState.len,
     });
   }
 
   for (const reveal of results.correct) {
-    const wordId = reveal.wordId;
-    const currWordState = gameState.words[wordId];
+    const tokenId = reveal.token_id;
+    const currWordState = gameState.words[tokenId];
     updates.push({
-      wordId,
+      tokenId,
       closestGuess: reveal.text,
       similarity: 1,
       guessIsCorrect: true,
@@ -138,12 +139,13 @@ async function onWordGuess({
     setGameState((currGameState) => {
       if (!currGameState) return null;
 
+      const newWords = { ...currGameState.words };
       const newGameState: GameState = {
         ...currGameState,
+        words: newWords,
       };
-      const newWords = { ...currGameState.words };
-      for (const { wordId, ...newWordState } of updates) {
-        newWords[wordId] = newWordState;
+      for (const { tokenId, ...newWordState } of updates) {
+        newWords[tokenId] = newWordState;
       }
 
       return newGameState;
@@ -231,14 +233,22 @@ const GameArea = () => {
           return (
             <Fragment key={token.tokenId}>
               {prefix}
-              <span className="relative bg-[#333] rounded-[4px] hover:[&>span]:opacity-100 active:[&>span]:opacity-100">
+              <span
+                className={
+                  word.guessIsCorrect
+                    ? ""
+                    : "relative bg-[#444] p-[1px] rounded-[4px] hover:[&>span]:opacity-100 active:[&>span]:opacity-100"
+                }
+              >
                 {word.closestGuess || "_".repeat(word.len)}
-                <span className="text-center absolute inset-0 opacity-0 bg-[#222] transition-opacity ease-in-out rounded-[4px]">
-                  {word.closestGuess &&
-                    word.similarity &&
-                    Math.floor(word.similarity * 100) / 100}
-                  ({word.len})
-                </span>
+                {!word.guessIsCorrect && (
+                  <span className="text-center absolute inset-0 opacity-0 bg-[#222] transition-opacity ease-in-out rounded-[4px]">
+                    {word.closestGuess &&
+                      word.similarity &&
+                      Math.floor(word.similarity * 100) / 100}
+                    ({word.len})
+                  </span>
+                )}
               </span>
             </Fragment>
           );
