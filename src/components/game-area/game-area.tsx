@@ -216,7 +216,7 @@ const GameArea = () => {
           return <span key={tokenId}>{`${prefix}<${len}>`}</span>;
         })}
       </div>
-      <div style={{ whiteSpace: "pre-wrap" }}>
+      <div style={{ whiteSpace: "pre-wrap" }} className="font-mono">
         {songLayout.tokens.map((token, index) => {
           if (token.type === "formatting") {
             return token.text;
