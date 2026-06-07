@@ -233,23 +233,29 @@ const GameArea = () => {
           return (
             <Fragment key={token.tokenId}>
               {prefix}
-              <span
+              <button
                 className={
                   word.guessIsCorrect
                     ? ""
-                    : "relative bg-[#444] p-[1px] rounded-[4px] hover:[&>span]:opacity-100 active:[&>span]:opacity-100"
+                    : "relative bg-[#444] p-[1px] rounded-[4px] group"
                 }
               >
                 {word.closestGuess || "_".repeat(word.len)}
                 {!word.guessIsCorrect && (
-                  <span className="text-center absolute inset-0 opacity-0 bg-[#222] transition-opacity ease-in-out rounded-[4px]">
-                    {word.closestGuess &&
+                  <span
+                    className={
+                      "text-center absolute inset-0 bg-[#222] rounded-[4px] " +
+                      "opacity-0 transition-opacity ease-in-out duration-3000 " +
+                      "group-hover:opacity-100 group-active:opacity-100 group-hover:duration-100 group-active:duration-0"
+                    }
+                  >
+                    {/* {word.closestGuess &&
                       word.similarity &&
-                      Math.floor(word.similarity * 100) / 100}
-                    ({word.len})
+                      Math.floor(word.similarity * 100) / 100} */}
+                    {word.len}
                   </span>
                 )}
-              </span>
+              </button>
             </Fragment>
           );
         })}
