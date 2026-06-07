@@ -1,7 +1,8 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
-import { Fragment, useEffect, useState } from "react";
+import { Dispatch, Fragment, SetStateAction, useEffect, useState } from "react";
+import GuessInput from "../guess-input/guess-input";
 
 type WordState = {
   len: number;
@@ -94,12 +95,19 @@ async function onWordGuess({
   guess,
   gameState,
   setGameState,
+  pastGuesses,
+  setPastGuesses,
 }: {
   songId: number;
   guess: string;
   gameState: GameState;
-  setGameState: React.Dispatch<React.SetStateAction<GameState | null>>;
+  setGameState: Dispatch<SetStateAction<GameState | null>>;
+  pastGuesses: string[];
+  setPastGuesses: Dispatch<SetStateAction<string[]>>;
 }) {
+  if (pastGuesses.includes(guess)) return;
+  setPastGuesses((curr) => [...curr, guess]);
+
   const results = await fetchWordGuessResults(songId, guess);
 
   const updates: (WordState & { tokenId: number })[] = [];
@@ -156,7 +164,6 @@ async function onWordGuess({
 const GameArea = () => {
   const songId = 7;
 
-  const [inputValue, setInputValue] = useState<string>("");
   const [pastGuesses, setPastGuesses] = useState<string[]>([]);
 
   const [songLayout, setSongLayout] = useState<SongLayout | null>(null);
@@ -181,29 +188,18 @@ const GameArea = () => {
 
   return (
     <div>
-      <form
-        action="submit"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPastGuesses((curr) => {
-            // if (previouslyGuessed) {
-            //     /* stuff */
-            //      return curr
-            // }
-            return [...curr, inputValue];
+      <GuessInput
+        onSubmit={(guess) => {
+          onWordGuess({
+            songId,
+            gameState,
+            guess,
+            setGameState,
+            pastGuesses,
+            setPastGuesses,
           });
-          onWordGuess({ songId, gameState, guess: inputValue, setGameState });
-          setInputValue("");
         }}
-      >
-        <input
-          type="text"
-          placeholder="Guess a word"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-        />
-        <button type="submit">Submit</button>
-      </form>
+      />
       <fieldset>
         <legend>Past guesses ({pastGuesses.length}):</legend>
         <ul>
