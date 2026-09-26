@@ -3,9 +3,14 @@ import { useState } from "react";
 type GuessInputProps = {
   onSubmit: (guess: string) => void;
   clearOnSubmit?: boolean;
+  className?: string;
 };
 
-const GuessInput = ({ onSubmit, clearOnSubmit = true }: GuessInputProps) => {
+const GuessInput = ({
+  onSubmit,
+  clearOnSubmit = true,
+  className,
+}: GuessInputProps) => {
   const [inputValue, setInputValue] = useState<string>("");
 
   return (
@@ -16,6 +21,7 @@ const GuessInput = ({ onSubmit, clearOnSubmit = true }: GuessInputProps) => {
         onSubmit(inputValue);
         if (clearOnSubmit) setInputValue("");
       }}
+      className={className}
     >
       <input
         type="text"

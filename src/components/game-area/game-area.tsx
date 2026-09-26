@@ -200,7 +200,7 @@ const GameArea = () => {
           });
         }}
       />
-      <fieldset>
+      <fieldset className="border-2 border-[#fff] bg-[#111] p-[8px] rounded-[8px]">
         <legend>Past guesses ({pastGuesses.length}):</legend>
         <ul>
           {pastGuesses.map((guess) => (
