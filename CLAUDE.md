@@ -1,0 +1,59 @@
+# Project instructions for Claude Code
+
+## Project overview
+
+Frontend for **Swiftle**, a Pedantle-style Taylor Swift lyric guessing game. Next.js 16 (App
+Router) + React 19 + Tailwind v4, single page. It fetches a song's lyric layout (word lengths +
+punctuation) from the backend, shows each hidden word as blanks, and for every guess keeps the
+closest guess and best similarity per word — **all game state lives here**; the backend
+(`../song-guesser-api`, separate repo) is stateless.
+
+- `src/app/page.tsx` → `src/components/game-area/game-area.tsx` (fetching, game state, lyric
+  rendering — currently one large client component) and `guess-input/guess-input.tsx`.
+- `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,
+  e.g. `http://localhost:8000`). The API only allows CORS from `http://localhost:3000`.
+
+**API contract:** `../song-guesser-api/docs/api-contract.md` is the source of truth for
+endpoints and response shapes — read it before touching fetch code or response types.
+⚠ This app currently targets an **older** API contract and won't work against the current
+backend; that doc's "Known drift" section lists the differences.
+
+## Commands
+
+These are the real, verified commands for this repo. Don't guess alternatives (npm only — there's
+a `package-lock.json`). If a command below is wrong or missing, fix this section.
+
+| Task      | Command                           |
+| --------- | --------------------------------- |
+| Dev       | `npm run dev` (http://localhost:3000) — user runs it; don't start it |
+| Lint      | `npm run lint -- --quiet`         |
+| Typecheck | `npx tsc --noEmit --pretty false` |
+| Build     | `npm run build` — user runs it; don't run unprompted |
+
+The user runs the dev server and builds in their own terminal; assume `npm run dev` is
+already up on :3000 and ask if it looks down.
+
+No test runner and no formatter/Prettier config exist yet — don't reformat whole files (an
+editor formatter has already flip-flopped trailing commas once).
+
+## Gotchas
+
+- Next.js 16 / React 19 / Tailwind v4 may be newer than your training data — check
+  `node_modules/next/dist/docs/` or the installed package's types rather than assuming APIs.
+- Tailwind v4 is configured CSS-first (`@import "tailwindcss"` in `globals.css`). The v3-style
+  `tailwind.config.js` isn't loaded (no `@config`) and its `content` paths don't include `src/`.
+- `Number(songIdInput) ?? 0` in `game-area.tsx` never falls back — `Number()` gives `NaN`, not null.
+
+## Keeping docs current
+
+- Fetch code or response types change → check against `../song-guesser-api/docs/api-contract.md`;
+  if the app now matches, update/remove that doc's "Known drift" section (different repo — tell
+  the user, it needs its own commit there).
+- New scripts/commands → the Commands table. Component/state conventions → `.claude/rules/`.
+- Run `/update-docs` before finishing a branch. Keep this file short.
+
+## Notes & archive
+
+- `docs/notes/` — the user's personal notes (`guesses.md`: words tried while playtesting). Leave as-is.
+- `docs/archive/` — **gitignored**, local-only raw ChatGPT output; its useful parts live in
+  `../song-guesser-api/docs/architecture.md`. Historical — don't treat as current or commit it.
