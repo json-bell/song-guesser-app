@@ -18,7 +18,7 @@ const GuessInput = ({
       action="submit"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(inputValue);
+        onSubmit(inputValue.toLowerCase());
         if (clearOnSubmit) setInputValue("");
       }}
       className={className}
