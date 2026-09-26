@@ -54,9 +54,9 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
           closestGuess: null,
           len: token.len,
           similarity: -1,
-          guessIsCorrect: false,
-        },
-      ]),
+          guessIsCorrect: false
+        }
+      ])
     ),
     words: Object.fromEntries(
       layout.tokens
@@ -67,10 +67,10 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
             closestGuess: null,
             len,
             similarity: -1,
-            guessIsCorrect: false,
-          },
-        ]),
-    ),
+            guessIsCorrect: false
+          }
+        ])
+    )
   };
 }
 
@@ -82,10 +82,10 @@ type GuessResponse = {
 };
 async function fetchWordGuessResults(
   songId: number,
-  guess: string,
+  guess: string
 ): Promise<GuessResponse> {
   const response = await apiClient.get<GuessResponse>(
-    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`,
+    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`
   );
   return response.data;
 }
@@ -96,7 +96,7 @@ async function onWordGuess({
   gameState,
   setGameState,
   pastGuesses,
-  setPastGuesses,
+  setPastGuesses
 }: {
   songId: number;
   guess: string;
@@ -127,7 +127,7 @@ async function onWordGuess({
       closestGuess: guess,
       similarity: similarityRes.value,
       guessIsCorrect: false,
-      len: currWordState.len,
+      len: currWordState.len
     });
   }
 
@@ -139,7 +139,7 @@ async function onWordGuess({
       closestGuess: reveal.text,
       similarity: 1,
       guessIsCorrect: true,
-      len: currWordState.len,
+      len: currWordState.len
     });
   }
 
@@ -150,7 +150,7 @@ async function onWordGuess({
       const newWords = { ...currGameState.words };
       const newGameState: GameState = {
         ...currGameState,
-        words: newWords,
+        words: newWords
       };
       for (const { tokenId, ...newWordState } of updates) {
         newWords[tokenId] = newWordState;
@@ -162,7 +162,8 @@ async function onWordGuess({
 }
 
 const GameArea = () => {
-  const songId = 7;
+  const [songId, setSongId] = useState(7);
+  const [songIdInput, setSongIdInput] = useState(`${songId}`);
 
   const [pastGuesses, setPastGuesses] = useState<string[]>([]);
 
@@ -180,7 +181,7 @@ const GameArea = () => {
       setGameState(initialGameState);
     }
     initialiseGame();
-  }, []);
+  }, [songId]);
 
   if (!songLayout || !gameState) {
     return <div>Loading...</div>;
@@ -188,7 +189,28 @@ const GameArea = () => {
 
   return (
     <div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSongId(Number(songIdInput) ?? 0);
+        }}
+      >
+        <fieldset>
+          <legend>Song Id:</legend>
+          <input
+            value={songIdInput}
+            onChange={(e) => setSongIdInput(e.target.value)}
+          ></input>
+        </fieldset>
+        <button
+          type="submit"
+          className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
+        >
+          Find new song
+        </button>
+      </form>
       <GuessInput
+        className="sticky top-0"
         onSubmit={(guess) => {
           onWordGuess({
             songId,
@@ -196,7 +218,7 @@ const GameArea = () => {
             guess,
             setGameState,
             pastGuesses,
-            setPastGuesses,
+            setPastGuesses
           });
         }}
       />
