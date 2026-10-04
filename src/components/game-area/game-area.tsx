@@ -54,9 +54,9 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
           closestGuess: null,
           len: token.len,
           similarity: -1,
-          guessIsCorrect: false
-        }
-      ])
+          guessIsCorrect: false,
+        },
+      ]),
     ),
     words: Object.fromEntries(
       layout.tokens
@@ -67,10 +67,10 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
             closestGuess: null,
             len,
             similarity: -1,
-            guessIsCorrect: false
-          }
-        ])
-    )
+            guessIsCorrect: false,
+          },
+        ]),
+    ),
   };
 }
 
@@ -82,10 +82,10 @@ type GuessResponse = {
 };
 async function fetchWordGuessResults(
   songId: number,
-  guess: string
+  guess: string,
 ): Promise<GuessResponse> {
   const response = await apiClient.get<GuessResponse>(
-    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`
+    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`,
   );
   return response.data;
 }
@@ -96,7 +96,7 @@ async function onWordGuess({
   gameState,
   setGameState,
   pastGuesses,
-  setPastGuesses
+  setPastGuesses,
 }: {
   songId: number;
   guess: string;
@@ -127,7 +127,7 @@ async function onWordGuess({
       closestGuess: guess,
       similarity: similarityRes.value,
       guessIsCorrect: false,
-      len: currWordState.len
+      len: currWordState.len,
     });
   }
 
@@ -139,7 +139,7 @@ async function onWordGuess({
       closestGuess: reveal.text,
       similarity: 1,
       guessIsCorrect: true,
-      len: currWordState.len
+      len: currWordState.len,
     });
   }
 
@@ -150,7 +150,7 @@ async function onWordGuess({
       const newWords = { ...currGameState.words };
       const newGameState: GameState = {
         ...currGameState,
-        words: newWords
+        words: newWords,
       };
       for (const { tokenId, ...newWordState } of updates) {
         newWords[tokenId] = newWordState;
@@ -218,7 +218,7 @@ const GameArea = () => {
             guess,
             setGameState,
             pastGuesses,
-            setPastGuesses
+            setPastGuesses,
           });
         }}
       />

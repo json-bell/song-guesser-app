@@ -23,18 +23,18 @@ backend; that doc's "Known drift" section lists the differences.
 These are the real, verified commands for this repo. Don't guess alternatives (npm only — there's
 a `package-lock.json`). If a command below is wrong or missing, fix this section.
 
-| Task      | Command                           |
-| --------- | --------------------------------- |
+| Task      | Command                                                              |
+| --------- | -------------------------------------------------------------------- |
 | Dev       | `npm run dev` (http://localhost:3000) — user runs it; don't start it |
-| Lint      | `npm run lint -- --quiet`         |
-| Typecheck | `npx tsc --noEmit --pretty false` |
-| Build     | `npm run build` — user runs it; don't run unprompted |
+| Lint      | `npm run lint -- --quiet`                                            |
+| Typecheck | `npx tsc --noEmit --pretty false`                                    |
+| Format    | `npm run format` (check only: `npm run format:check`)                |
+| Build     | `npm run build` — user runs it; don't run unprompted                 |
 
 The user runs the dev server and builds in their own terminal; assume `npm run dev` is
 already up on :3000 and ask if it looks down.
 
-No test runner and no formatter/Prettier config exist yet — don't reformat whole files (an
-editor formatter has already flip-flopped trailing commas once).
+No test runner exists yet.
 
 ## Gotchas
 
