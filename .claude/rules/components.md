@@ -15,7 +15,7 @@ paths:
   (per-word `closestGuess`, best `similarity`, `guessIsCorrect`), keyed by the API's `token_id`.
   On each guess keep the max similarity per token — the API doesn't deduplicate. Rendering is
   derived from layout + state, never stored.
-- Rendering tokens: formatting tokens render their content verbatim; spaces are *not* sent, so
+- Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
   insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
 - Never render or log hidden lyric text the API didn't reveal.
