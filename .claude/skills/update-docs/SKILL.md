@@ -8,12 +8,12 @@ description: Check the current branch's changes against this repo's docs (CLAUDE
 1. See what changed: `git diff main...HEAD --stat` plus uncommitted `git diff` / `git status`.
 2. For each changed area, check the matching doc and fix only what is now wrong or missing:
 
-   | Changed                                     | Check                                                              |
-   | ------------------------------------------- | ------------------------------------------------------------------ |
-   | API calls or response types                 | `../song-guesser-api/docs/api-contract.md` ("Known drift" section) |
-   | `package.json` scripts, tooling config      | `CLAUDE.md` Commands/Gotchas, `README.md`                          |
-   | Component structure, state model, rendering | `.claude/rules/components.md`                                      |
-   | A listed gotcha got fixed                   | remove it from `CLAUDE.md`                                         |
+   | Changed                                     | Check                                                                              |
+   | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+   | API calls or response types                 | `../song-guesser-api/docs/api-contract.md` (and its "Known drift" section, if any) |
+   | `package.json` scripts, tooling config      | `CLAUDE.md` Commands/Gotchas, `README.md`                                          |
+   | Component structure, state model, rendering | `.claude/rules/components.md`                                                      |
+   | A listed gotcha got fixed                   | remove it from `CLAUDE.md`                                                         |
 
 3. The API contract lives in the **other repo**: if it needs editing, make the edit there and
    tell the user it needs its own commit in `song-guesser-api`.

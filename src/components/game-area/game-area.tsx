@@ -4,68 +4,56 @@ import apiClient from "@/libs/apiClient";
 import { Dispatch, Fragment, SetStateAction, useEffect, useState } from "react";
 import GuessInput from "../guess-input/guess-input";
 
+// Response types mirror ../song-guesser-api/docs/api-contract.md exactly.
+type LayoutToken =
+  | { token_id: number; token_type: "word"; length: number; content: null }
+  | {
+      token_id: number;
+      token_type: "formatting";
+      length: null;
+      content: string;
+    };
+
+type GameStartResponse = {
+  song_id: number;
+  title: string;
+  tokens: LayoutToken[];
+};
+
+type GuessResponse = {
+  guess: string;
+  similarities: { token_id: number; similarity: number }[];
+  reveals: { token_id: number; content: string }[];
+};
+
 type WordState = {
   len: number;
   guessIsCorrect: boolean;
   closestGuess: null | string;
-  similarity: null | number;
-};
-
-type Token =
-  | {
-      tokenId: number;
-      type: "word";
-      len: number;
-    }
-  | {
-      tokenId: number;
-      type: "formatting";
-      text: string;
-    };
-
-type TitleToken = {
-  tokenId: number;
-  type: "titleWord";
-  len: number;
-};
-
-type SongLayout = {
-  songId: number;
-  titleTokens: TitleToken[];
-  tokens: Token[];
+  similarity: number;
 };
 
 type GameState = {
   words: Record<number, WordState>;
-  title: Record<number, WordState>;
 };
 
-async function fetchSong(songId: number): Promise<SongLayout> {
-  const response = await apiClient.get<SongLayout>(`/start?songId=${songId}`);
+async function fetchSong(songId: number): Promise<GameStartResponse> {
+  const response = await apiClient.get<GameStartResponse>(
+    `/game/start/${songId}`,
+  );
   return response.data;
 }
 
-function getInitialStateFromLayout(layout: SongLayout): GameState {
+function getInitialStateFromLayout(layout: GameStartResponse): GameState {
   return {
-    title: Object.fromEntries(
-      layout.titleTokens.map((token): [number, WordState] => [
-        token.tokenId,
-        {
-          closestGuess: null,
-          len: token.len,
-          similarity: -1,
-          guessIsCorrect: false,
-        },
-      ]),
-    ),
     words: Object.fromEntries(
       layout.tokens
-        .filter((token) => token.type === "word")
-        .map(({ len, tokenId }): [number, WordState] => [
-          tokenId,
+        .filter((token) => token.token_type === "word")
+        .map(({ length, token_id }): [number, WordState] => [
+          token_id,
           {
             closestGuess: null,
-            len,
+            len: length,
             similarity: -1,
             guessIsCorrect: false,
           },
@@ -76,31 +64,50 @@ function getInitialStateFromLayout(layout: SongLayout): GameState {
 
 const THRESHOLD = 0.6;
 
-type GuessResponse = {
-  similarities: { token_id: number; value: number; guess: string }[];
-  correct: { token_id: number; text: string; guess: string }[];
-};
 async function fetchWordGuessResults(
   songId: number,
   guess: string,
 ): Promise<GuessResponse> {
-  const response = await apiClient.get<GuessResponse>(
-    `/guess?songId=${songId}&guess=${guess}&threshold=${THRESHOLD}`,
-  );
+  const response = await apiClient.get<GuessResponse>(`/game/guess/${songId}`, {
+    params: { guess, threshold: THRESHOLD },
+  });
   return response.data;
+}
+
+function applyGuessResults(
+  gameState: GameState,
+  results: GuessResponse,
+): GameState {
+  const words = { ...gameState.words };
+
+  // The API doesn't deduplicate across guesses, so keep the best per token.
+  for (const { token_id, similarity } of results.similarities) {
+    const current = words[token_id];
+    if (current.similarity >= similarity) continue;
+    words[token_id] = { ...current, closestGuess: results.guess, similarity };
+  }
+
+  for (const { token_id, content } of results.reveals) {
+    words[token_id] = {
+      ...words[token_id],
+      closestGuess: content,
+      similarity: 1,
+      guessIsCorrect: true,
+    };
+  }
+
+  return { ...gameState, words };
 }
 
 async function onWordGuess({
   songId,
   guess,
-  gameState,
   setGameState,
   pastGuesses,
   setPastGuesses,
 }: {
   songId: number;
   guess: string;
-  gameState: GameState;
   setGameState: Dispatch<SetStateAction<GameState | null>>;
   pastGuesses: string[];
   setPastGuesses: Dispatch<SetStateAction<string[]>>;
@@ -110,55 +117,11 @@ async function onWordGuess({
 
   const results = await fetchWordGuessResults(songId, guess);
 
-  const updates: (WordState & { tokenId: number })[] = [];
-  for (const similarityRes of results.similarities) {
-    const tokenId = similarityRes.token_id;
-    const currWordState = gameState.words[tokenId];
-    if (
-      currWordState.similarity &&
-      currWordState.similarity >= similarityRes.value
-    ) {
-      continue;
-    }
-
-    // else better similarity - update
-    updates.push({
-      tokenId,
-      closestGuess: guess,
-      similarity: similarityRes.value,
-      guessIsCorrect: false,
-      len: currWordState.len,
-    });
-  }
-
-  for (const reveal of results.correct) {
-    const tokenId = reveal.token_id;
-    const currWordState = gameState.words[tokenId];
-    updates.push({
-      tokenId,
-      closestGuess: reveal.text,
-      similarity: 1,
-      guessIsCorrect: true,
-      len: currWordState.len,
-    });
-  }
-
-  if (updates.length !== 0) {
-    setGameState((currGameState) => {
-      if (!currGameState) return null;
-
-      const newWords = { ...currGameState.words };
-      const newGameState: GameState = {
-        ...currGameState,
-        words: newWords,
-      };
-      for (const { tokenId, ...newWordState } of updates) {
-        newWords[tokenId] = newWordState;
-      }
-
-      return newGameState;
-    });
-  }
+  // Compare against the latest state, not the render that started this request,
+  // so overlapping guesses can't overwrite a better similarity.
+  setGameState((currGameState) =>
+    currGameState ? applyGuessResults(currGameState, results) : null,
+  );
 }
 
 const GameArea = () => {
@@ -167,21 +130,62 @@ const GameArea = () => {
 
   const [pastGuesses, setPastGuesses] = useState<string[]>([]);
 
-  const [songLayout, setSongLayout] = useState<SongLayout | null>(null);
+  const [songLayout, setSongLayout] = useState<GameStartResponse | null>(null);
 
   const [gameState, setGameState] = useState<GameState | null>(null);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   useEffect(() => {
     async function initialiseGame() {
-      const initialLayout = await fetchSong(songId);
+      setLoadError(null);
+      try {
+        const initialLayout = await fetchSong(songId);
 
-      setSongLayout(initialLayout);
-
-      const initialGameState = getInitialStateFromLayout(initialLayout);
-      setGameState(initialGameState);
+        setSongLayout(initialLayout);
+        setGameState(getInitialStateFromLayout(initialLayout));
+        setPastGuesses([]);
+      } catch {
+        setLoadError(`Couldn't load song ${songId}.`);
+      }
     }
     initialiseGame();
   }, [songId]);
+
+  const songIdForm = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const requestedId = Number(songIdInput);
+        if (Number.isInteger(requestedId) && requestedId > 0) {
+          setSongId(requestedId);
+        }
+      }}
+    >
+      <fieldset>
+        <legend>Song Id:</legend>
+        <input
+          value={songIdInput}
+          onChange={(e) => setSongIdInput(e.target.value)}
+        ></input>
+      </fieldset>
+      <button
+        type="submit"
+        className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
+      >
+        Find new song
+      </button>
+    </form>
+  );
+
+  if (loadError) {
+    return (
+      <div>
+        {songIdForm}
+        <p>{loadError}</p>
+      </div>
+    );
+  }
 
   if (!songLayout || !gameState) {
     return <div>Loading...</div>;
@@ -189,32 +193,12 @@ const GameArea = () => {
 
   return (
     <div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSongId(Number(songIdInput) ?? 0);
-        }}
-      >
-        <fieldset>
-          <legend>Song Id:</legend>
-          <input
-            value={songIdInput}
-            onChange={(e) => setSongIdInput(e.target.value)}
-          ></input>
-        </fieldset>
-        <button
-          type="submit"
-          className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
-        >
-          Find new song
-        </button>
-      </form>
+      {songIdForm}
       <GuessInput
         className="sticky top-0"
         onSubmit={(guess) => {
           onWordGuess({
             songId,
-            gameState,
             guess,
             setGameState,
             pastGuesses,
@@ -230,26 +214,18 @@ const GameArea = () => {
           ))}
         </ul>
       </fieldset>
-      <div>
-        {songLayout.titleTokens.map(({ len, tokenId }, index) => {
-          const prefix = index === 0 ? "" : " ";
-          const titleWord = gameState.title[tokenId];
-          if (titleWord.similarity === 1) return titleWord.closestGuess;
-          return <span key={tokenId}>{`${prefix}<${len}>`}</span>;
-        })}
-      </div>
       <div style={{ whiteSpace: "pre-wrap" }} className="font-mono">
         {songLayout.tokens.map((token, index) => {
-          if (token.type === "formatting") {
-            return token.text;
+          if (token.token_type === "formatting") {
+            return token.content;
           }
           const prefix =
-            index !== 0 && songLayout.tokens[index - 1].type === "word"
+            index !== 0 && songLayout.tokens[index - 1].token_type === "word"
               ? " "
               : "";
-          const word = gameState.words[token.tokenId];
+          const word = gameState.words[token.token_id];
           return (
-            <Fragment key={token.tokenId}>
+            <Fragment key={token.token_id}>
               {prefix}
               <button
                 className={
