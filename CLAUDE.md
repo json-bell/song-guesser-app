@@ -9,8 +9,9 @@ closest guess and best similarity per word — **all game state lives here**; th
 (`../song-guesser-api`, separate repo) is stateless.
 
 - `src/app/page.tsx` → `src/components/game-area/game-area.tsx` (fetching and game state —
-  one large client component), `hidden-tokens/` (renders title or lyric tokens as blanks /
-  guesses / reveals) and `guess-input/`. API response types: `src/libs/gameTypes.ts`.
+  one large client component), `game-setup/` (song + difficulty sliders, chosen before a
+  game), `hidden-tokens/` (renders title or lyric tokens as blanks / guesses / reveals) and
+  `guess-input/`. API response types: `src/libs/gameTypes.ts`.
 - `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,
   e.g. `http://localhost:8000`). The API only allows CORS from `http://localhost:3000`.
 

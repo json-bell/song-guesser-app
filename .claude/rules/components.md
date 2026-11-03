@@ -15,6 +15,9 @@ paths:
   (per-word `closestGuess`, best `similarity`, `guessIsCorrect`), keyed by the API's `token_id`.
   On each guess keep the max similarity per token — the API doesn't deduplicate. Rendering is
   derived from layout + state, never stored.
+- Game **config** (song id + `Difficulty` thresholds) is chosen in `game-setup` and fixed for
+  the whole game: every guess sends the same thresholds. Changing either means a new game,
+  which resets state.
 - Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
   insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
