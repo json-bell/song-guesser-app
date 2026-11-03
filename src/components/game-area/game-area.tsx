@@ -1,37 +1,15 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
-import { Dispatch, Fragment, SetStateAction, useEffect, useState } from "react";
+import {
+  GameStartResponse,
+  GuessResponse,
+  LayoutToken,
+  WordState,
+} from "@/libs/gameTypes";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import GuessInput from "../guess-input/guess-input";
-
-// Response types mirror ../song-guesser-api/docs/api-contract.md exactly.
-type LayoutToken =
-  | { token_id: number; token_type: "word"; length: number; content: null }
-  | {
-      token_id: number;
-      token_type: "formatting";
-      length: null;
-      content: string;
-    };
-
-type GameStartResponse = {
-  song_id: number;
-  title: string;
-  tokens: LayoutToken[];
-};
-
-type GuessResponse = {
-  guess: string;
-  similarities: { token_id: number; similarity: number }[];
-  reveals: { token_id: number; content: string }[];
-};
-
-type WordState = {
-  len: number;
-  guessIsCorrect: boolean;
-  closestGuess: null | string;
-  similarity: number;
-};
+import HiddenTokens from "../hidden-tokens/hidden-tokens";
 
 type GameState = {
   words: Record<number, WordState>;
@@ -45,9 +23,11 @@ async function fetchSong(songId: number): Promise<GameStartResponse> {
 }
 
 function getInitialStateFromLayout(layout: GameStartResponse): GameState {
+  // Title and lyric token ids never collide, so both share one state map.
+  const allTokens: LayoutToken[] = [...layout.title_tokens, ...layout.tokens];
   return {
     words: Object.fromEntries(
-      layout.tokens
+      allTokens
         .filter((token) => token.token_type === "word")
         .map(({ length, token_id }): [number, WordState] => [
           token_id,
@@ -214,46 +194,12 @@ const GameArea = () => {
           ))}
         </ul>
       </fieldset>
-      <div style={{ whiteSpace: "pre-wrap" }} className="font-mono">
-        {songLayout.tokens.map((token, index) => {
-          if (token.token_type === "formatting") {
-            return token.content;
-          }
-          const prefix =
-            index !== 0 && songLayout.tokens[index - 1].token_type === "word"
-              ? " "
-              : "";
-          const word = gameState.words[token.token_id];
-          return (
-            <Fragment key={token.token_id}>
-              {prefix}
-              <button
-                className={
-                  word.guessIsCorrect
-                    ? ""
-                    : "relative bg-[#444] p-[1px] rounded-[4px] group"
-                }
-              >
-                {word.closestGuess || "_".repeat(word.len)}
-                {!word.guessIsCorrect && (
-                  <span
-                    className={
-                      "text-center absolute inset-0 bg-[#222] rounded-[4px] " +
-                      "opacity-0 transition-opacity ease-in-out duration-3000 " +
-                      "group-hover:opacity-100 group-active:opacity-100 group-hover:duration-100 group-active:duration-0"
-                    }
-                  >
-                    {/* {word.closestGuess &&
-                      word.similarity &&
-                      Math.floor(word.similarity * 100) / 100} */}
-                    {word.len}
-                  </span>
-                )}
-              </button>
-            </Fragment>
-          );
-        })}
-      </div>
+      <HiddenTokens
+        tokens={songLayout.title_tokens}
+        words={gameState.words}
+        className="text-2xl font-bold my-4"
+      />
+      <HiddenTokens tokens={songLayout.tokens} words={gameState.words} />
     </div>
   );
 };
