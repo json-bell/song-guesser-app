@@ -15,8 +15,8 @@ closest guess and best similarity per word — **all game state lives here**; th
 
 **API contract:** `../song-guesser-api/docs/api-contract.md` is the source of truth for
 endpoints and response shapes — read it before touching fetch code or response types.
-⚠ This app currently targets an **older** API contract and won't work against the current
-backend; that doc's "Known drift" section lists the differences.
+The song title is not rendered yet: the API sends it in plain text until title guessing is
+designed.
 
 ## Commands
 
@@ -42,12 +42,11 @@ No test runner exists yet.
   `node_modules/next/dist/docs/` or the installed package's types rather than assuming APIs.
 - Tailwind v4 is configured CSS-first (`@import "tailwindcss"` in `globals.css`). The v3-style
   `tailwind.config.js` isn't loaded (no `@config`) and its `content` paths don't include `src/`.
-- `Number(songIdInput) ?? 0` in `game-area.tsx` never falls back — `Number()` gives `NaN`, not null.
 
 ## Keeping docs current
 
 - Fetch code or response types change → check against `../song-guesser-api/docs/api-contract.md`;
-  if the app now matches, update/remove that doc's "Known drift" section (different repo — tell
+  record any mismatch in a "Known drift" section there, and remove it once the app matches (different repo — tell
   the user, it needs its own commit there).
 - New scripts/commands → the Commands table. Component/state conventions → `.claude/rules/`.
 - Run `/update-docs` before finishing a branch. Keep this file short.
