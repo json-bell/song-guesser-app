@@ -2,12 +2,16 @@
 
 import apiClient from "@/libs/apiClient";
 import {
+  DEFAULT_DIFFICULTY,
+  Difficulty,
+  GameConfig,
   GameStartResponse,
   GuessResponse,
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import GameSetup from "../game-setup/game-setup";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
 
@@ -42,14 +46,12 @@ function getInitialStateFromLayout(layout: GameStartResponse): GameState {
   };
 }
 
-const THRESHOLD = 0.6;
-
 async function fetchWordGuessResults(
-  songId: number,
+  { songId, difficulty }: GameConfig,
   guess: string,
 ): Promise<GuessResponse> {
   const response = await apiClient.get<GuessResponse>(`/game/guess/${songId}`, {
-    params: { guess, threshold: THRESHOLD },
+    params: { guess, ...difficulty },
   });
   return response.data;
 }
@@ -63,11 +65,13 @@ function applyGuessResults(
   // The API doesn't deduplicate across guesses, so keep the best per token.
   for (const { token_id, similarity } of results.similarities) {
     const current = words[token_id];
-    if (current.similarity >= similarity) continue;
+    // Unknown ids are from a guess sent during a previous game.
+    if (!current || current.similarity >= similarity) continue;
     words[token_id] = { ...current, closestGuess: results.guess, similarity };
   }
 
   for (const { token_id, content } of results.reveals) {
+    if (!words[token_id]) continue;
     words[token_id] = {
       ...words[token_id],
       closestGuess: content,
@@ -80,13 +84,13 @@ function applyGuessResults(
 }
 
 async function onWordGuess({
-  songId,
+  config,
   guess,
   setGameState,
   pastGuesses,
   setPastGuesses,
 }: {
-  songId: number;
+  config: GameConfig;
   guess: string;
   setGameState: Dispatch<SetStateAction<GameState | null>>;
   pastGuesses: string[];
@@ -95,7 +99,7 @@ async function onWordGuess({
   if (pastGuesses.includes(guess)) return;
   setPastGuesses((curr) => [...curr, guess]);
 
-  const results = await fetchWordGuessResults(songId, guess);
+  const results = await fetchWordGuessResults(config, guess);
 
   // Compare against the latest state, not the render that started this request,
   // so overlapping guesses can't overwrite a better similarity.
@@ -104,9 +108,21 @@ async function onWordGuess({
   );
 }
 
+function describeDifficulty(difficulty: Difficulty): string {
+  const format = (value: number) => value.toFixed(2);
+  return (
+    `lyrics hint ≥ ${format(difficulty.threshold)}, reveal ≥ ${format(difficulty.reveal_threshold)} · ` +
+    `title hint ≥ ${format(difficulty.title_threshold)}, reveal ≥ ${format(difficulty.title_reveal_threshold)}`
+  );
+}
+
 const GameArea = () => {
-  const [songId, setSongId] = useState(7);
-  const [songIdInput, setSongIdInput] = useState(`${songId}`);
+  // null while choosing the song and difficulty; fixed for the whole game once set.
+  const [config, setConfig] = useState<GameConfig | null>(null);
+  const [lastConfig, setLastConfig] = useState<GameConfig>({
+    songId: 7,
+    difficulty: DEFAULT_DIFFICULTY,
+  });
 
   const [pastGuesses, setPastGuesses] = useState<string[]>([]);
 
@@ -117,51 +133,57 @@ const GameArea = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function initialiseGame() {
-      setLoadError(null);
+    if (!config) return;
+    // Ignore a load that finishes after a newer game has started.
+    let isStale = false;
+    async function initialiseGame(songId: number) {
       try {
         const initialLayout = await fetchSong(songId);
+        if (isStale) return;
 
         setSongLayout(initialLayout);
         setGameState(getInitialStateFromLayout(initialLayout));
-        setPastGuesses([]);
       } catch {
-        setLoadError(`Couldn't load song ${songId}.`);
+        if (!isStale) setLoadError(`Couldn't load song ${songId}.`);
       }
     }
-    initialiseGame();
-  }, [songId]);
+    initialiseGame(config.songId);
+    return () => {
+      isStale = true;
+    };
+  }, [config]);
 
-  const songIdForm = (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const requestedId = Number(songIdInput);
-        if (Number.isInteger(requestedId) && requestedId > 0) {
-          setSongId(requestedId);
-        }
-      }}
-    >
-      <fieldset>
-        <legend>Song Id:</legend>
-        <input
-          value={songIdInput}
-          onChange={(e) => setSongIdInput(e.target.value)}
-        ></input>
-      </fieldset>
+  function startGame(newConfig: GameConfig) {
+    setSongLayout(null);
+    setGameState(null);
+    setPastGuesses([]);
+    setLoadError(null);
+    setLastConfig(newConfig);
+    setConfig(newConfig);
+  }
+
+  if (!config) {
+    return <GameSetup initialConfig={lastConfig} onStart={startGame} />;
+  }
+
+  const gameHeader = (
+    <div className="flex gap-4 items-center">
+      <span>
+        Song {config.songId} · {describeDifficulty(config.difficulty)}
+      </span>
       <button
-        type="submit"
+        onClick={() => setConfig(null)}
         className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
       >
-        Find new song
+        New game
       </button>
-    </form>
+    </div>
   );
 
   if (loadError) {
     return (
       <div>
-        {songIdForm}
+        {gameHeader}
         <p>{loadError}</p>
       </div>
     );
@@ -173,12 +195,12 @@ const GameArea = () => {
 
   return (
     <div>
-      {songIdForm}
+      {gameHeader}
       <GuessInput
         className="sticky top-0"
         onSubmit={(guess) => {
           onWordGuess({
-            songId,
+            config,
             guess,
             setGameState,
             pastGuesses,

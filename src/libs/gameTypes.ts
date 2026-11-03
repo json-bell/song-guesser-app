@@ -27,3 +27,24 @@ export type WordState = {
   closestGuess: null | string;
   similarity: number;
 };
+
+// Sent as-is as /game/guess query params, so the keys match the API's names.
+export type Difficulty = {
+  threshold: number;
+  reveal_threshold: number;
+  title_threshold: number;
+  title_reveal_threshold: number;
+};
+
+export const DEFAULT_DIFFICULTY: Difficulty = {
+  threshold: 0.6,
+  reveal_threshold: 1,
+  title_threshold: 0.6,
+  title_reveal_threshold: 1,
+};
+
+// Chosen before a game starts and fixed for the whole game.
+export type GameConfig = {
+  songId: number;
+  difficulty: Difficulty;
+};
