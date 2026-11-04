@@ -33,7 +33,9 @@ a `package-lock.json`). If a command below is wrong or missing, fix this section
 | Build     | `npm run build` — user runs it; don't run unprompted                 |
 
 The user runs the dev server and builds in their own terminal; assume `npm run dev` is
-already up on :3000 and ask if it looks down.
+already up on :3000 and ask if it looks down. Read-only `curl` checks against it are a quick
+way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
+need the user's playtest.
 
 No test runner exists yet.
 
