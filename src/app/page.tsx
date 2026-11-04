@@ -1,12 +1,6 @@
-import styles from "./page.module.css";
-import GameArea from "../components/game-area/game-area";
+import { redirect } from "next/navigation";
 
+// No homepage yet: go straight to setting up a game.
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <GameArea />
-      </main>
-    </div>
-  );
+  redirect("/new-game");
 }

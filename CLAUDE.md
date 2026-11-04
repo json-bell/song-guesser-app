@@ -8,9 +8,10 @@ punctuation) from the backend, shows each hidden word as blanks, and for every g
 closest guess and best similarity per word — **all game state lives here**; the backend
 (`../song-guesser-api`, separate repo) is stateless.
 
-- `src/app/page.tsx` → `src/components/game-area/game-area.tsx` (fetching and game state —
-  one large client component), `game-setup/` (song + difficulty sliders, chosen before a
-  game), `hidden-tokens/` (renders title or lyric tokens as blanks / guesses / reveals) and
+- Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form), which navigates
+  to `/game/[songId]?<thresholds>` (`game-area/`: fetching and game state, one large client
+  component). The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
+  it. Other components: `hidden-tokens/` (renders title or lyric tokens as blanks / guesses / reveals) and
   `guess-input/`. API response types: `src/libs/gameTypes.ts`.
 - `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,
   e.g. `http://localhost:8000`). The API only allows CORS from `http://localhost:3000`.

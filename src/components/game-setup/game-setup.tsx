@@ -1,11 +1,12 @@
 "use client";
 
+import { gameUrl } from "@/libs/gameConfig";
 import { Difficulty, GameConfig } from "@/libs/gameTypes";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type GameSetupProps = {
   initialConfig: GameConfig;
-  onStart: (config: GameConfig) => void;
 };
 
 const SLIDERS: { key: keyof Difficulty; label: string }[] = [
@@ -16,7 +17,8 @@ const SLIDERS: { key: keyof Difficulty; label: string }[] = [
 ];
 
 // Everything chosen here is locked in for the whole game once it starts.
-const GameSetup = ({ initialConfig, onStart }: GameSetupProps) => {
+const GameSetup = ({ initialConfig }: GameSetupProps) => {
+  const router = useRouter();
   const [songIdInput, setSongIdInput] = useState(`${initialConfig.songId}`);
   const [difficulty, setDifficulty] = useState(initialConfig.difficulty);
 
@@ -27,7 +29,8 @@ const GameSetup = ({ initialConfig, onStart }: GameSetupProps) => {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (songIdIsValid) onStart({ songId: requestedId, difficulty });
+        if (songIdIsValid)
+          router.push(gameUrl({ songId: requestedId, difficulty }));
       }}
       className="flex flex-col gap-2"
     >
