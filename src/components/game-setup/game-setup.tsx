@@ -1,6 +1,6 @@
 "use client";
 
-import { gameUrl } from "@/libs/gameConfig";
+import { gameUrl, randomSongId } from "@/libs/gameConfig";
 import { Difficulty, GameConfig } from "@/libs/gameTypes";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -40,6 +40,13 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
           value={songIdInput}
           onChange={(e) => setSongIdInput(e.target.value)}
         ></input>
+        <button
+          type="button"
+          onClick={() => setSongIdInput(`${randomSongId()}`)}
+          className="border-2 bg-[#111] rounded-[8px] px-2 ml-2 cursor-pointer"
+        >
+          Random
+        </button>
       </fieldset>
       <fieldset>
         <legend>Difficulty (a hint threshold of 1 turns hints off):</legend>
