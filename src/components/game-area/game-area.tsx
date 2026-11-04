@@ -1,8 +1,8 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
+import { newGameUrl } from "@/libs/gameConfig";
 import {
-  DEFAULT_DIFFICULTY,
   Difficulty,
   GameConfig,
   GameStartResponse,
@@ -10,8 +10,8 @@ import {
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
+import Link from "next/link";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import GameSetup from "../game-setup/game-setup";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
 
@@ -116,14 +116,12 @@ function describeDifficulty(difficulty: Difficulty): string {
   );
 }
 
-const GameArea = () => {
-  // null while choosing the song and difficulty; fixed for the whole game once set.
-  const [config, setConfig] = useState<GameConfig | null>(null);
-  const [lastConfig, setLastConfig] = useState<GameConfig>({
-    songId: 7,
-    difficulty: DEFAULT_DIFFICULTY,
-  });
+type GameAreaProps = {
+  // From the URL, and fixed for the whole game.
+  config: GameConfig;
+};
 
+const GameArea = ({ config }: GameAreaProps) => {
   const [pastGuesses, setPastGuesses] = useState<string[]>([]);
 
   const [songLayout, setSongLayout] = useState<GameStartResponse | null>(null);
@@ -133,8 +131,7 @@ const GameArea = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!config) return;
-    // Ignore a load that finishes after a newer game has started.
+    // Ignore a load that finishes after this game has been left.
     let isStale = false;
     async function initialiseGame(songId: number) {
       try {
@@ -153,30 +150,17 @@ const GameArea = () => {
     };
   }, [config]);
 
-  function startGame(newConfig: GameConfig) {
-    setSongLayout(null);
-    setGameState(null);
-    setPastGuesses([]);
-    setLoadError(null);
-    setLastConfig(newConfig);
-    setConfig(newConfig);
-  }
-
-  if (!config) {
-    return <GameSetup initialConfig={lastConfig} onStart={startGame} />;
-  }
-
   const gameHeader = (
     <div className="flex gap-4 items-center">
       <span>
         Song {config.songId} · {describeDifficulty(config.difficulty)}
       </span>
-      <button
-        onClick={() => setConfig(null)}
+      <Link
+        href={newGameUrl(config)}
         className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
       >
         New game
-      </button>
+      </Link>
     </div>
   );
 
