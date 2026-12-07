@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import styles from "./layout.module.css";
+import SiteHeader from "@/components/site-header/site-header";
+import { THEME_INIT_SCRIPT } from "@/libs/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,8 +26,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    // The theme script sets data-theme before React hydrates, so the server's <html> differs.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
+        <SiteHeader />
         <div className={styles.page}>
           <main className={styles.main}>{children}</main>
         </div>
