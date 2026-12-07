@@ -237,6 +237,10 @@
   --success: var(--success-700);
   --warning: var(--warning-700);
   --danger: var(--danger-700);
+  /* Hint closeness (009): the emphasis scale runs far → near; the hue scale's lightness. */
+  --hint-far: var(--neutral-600);
+  --hint-near: var(--neutral-950);
+  --hint-hue-lightness: 0.5;
 }
 
 :root[data-theme="dark"] {
@@ -252,6 +256,9 @@
   --success: var(--success-400);
   --warning: var(--warning-400);
   --danger: var(--danger-400);
+  --hint-far: var(--neutral-500);
+  --hint-near: var(--neutral-50);
+  --hint-hue-lightness: 0.78;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -268,6 +275,9 @@
     --success: var(--success-400);
     --warning: var(--warning-400);
     --danger: var(--danger-400);
+    --hint-far: var(--neutral-500);
+    --hint-near: var(--neutral-50);
+    --hint-hue-lightness: 0.78;
   }
 }
 

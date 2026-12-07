@@ -1,3 +1,4 @@
+import { closenessColour } from "@/libs/closenessColour";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 import { Fragment } from "react";
 
@@ -42,7 +43,13 @@ const HiddenTokens = ({
                     (word.closestGuess ? "" : "text-muted"))
               }
             >
-              {word.closestGuess || "_".repeat(word.len)}
+              {word.closestGuess && !word.guessIsCorrect ? (
+                <span style={{ color: closenessColour(word.similarity) }}>
+                  {word.closestGuess}
+                </span>
+              ) : (
+                word.closestGuess || "_".repeat(word.len)
+              )}
               {!word.guessIsCorrect && (
                 <span
                   className={
