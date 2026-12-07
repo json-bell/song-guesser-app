@@ -43,7 +43,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
         <button
           type="button"
           onClick={() => setSongIdInput(`${randomSongId()}`)}
-          className="border-2 bg-[#111] rounded-[8px] px-2 ml-2 cursor-pointer"
+          className="border-2 border-border bg-surface rounded-[8px] px-2 ml-2 cursor-pointer"
         >
           Random
         </button>
@@ -73,7 +73,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       <button
         type="submit"
         disabled={!songIdIsValid}
-        className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer disabled:opacity-50"
+        className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer disabled:opacity-50"
       >
         Start game
       </button>

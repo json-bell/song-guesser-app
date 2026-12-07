@@ -159,7 +159,7 @@ const GameArea = ({ config }: GameAreaProps) => {
       </span>
       <Link
         href={newGameUrl(config)}
-        className="border-2 bg-[#111] rounded-[8px] p-2 cursor-pointer"
+        className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer"
       >
         New game
       </Link>
@@ -202,7 +202,7 @@ const GameArea = ({ config }: GameAreaProps) => {
           });
         }}
       />
-      <fieldset className="border-2 border-[#fff] bg-[#111] p-[8px] rounded-[8px]">
+      <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
         <legend>Past guesses ({pastGuesses.length}):</legend>
         <ul>
           {pastGuesses.map((guess) => (
