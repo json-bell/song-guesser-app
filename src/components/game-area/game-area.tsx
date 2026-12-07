@@ -2,6 +2,7 @@
 
 import apiClient from "@/libs/apiClient";
 import { newGameUrl } from "@/libs/gameConfig";
+import { getGameStats } from "@/libs/gameStats";
 import {
   Difficulty,
   GameConfig,
@@ -14,6 +15,7 @@ import Link from "next/link";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
+import WinBanner from "../win-banner/win-banner";
 
 type GameState = {
   words: Record<number, WordState>;
@@ -177,9 +179,17 @@ const GameArea = ({ config }: GameAreaProps) => {
     return <div>Loading...</div>;
   }
 
+  const stats = getGameStats(
+    songLayout.title_tokens,
+    songLayout.tokens,
+    gameState.words,
+    pastGuesses.length,
+  );
+
   return (
     <div>
       {gameHeader}
+      {stats.hasWon && <WinBanner stats={stats} />}
       <GuessInput
         className="sticky top-0"
         onSubmit={(guess) => {
