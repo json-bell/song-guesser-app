@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TextInput from "../text-input/text-input";
 
 type GuessInputProps = {
   onSubmit: (guess: string) => void;
@@ -23,11 +24,13 @@ const GuessInput = ({
       }}
       className={className}
     >
-      <input
-        type="text"
+      <TextInput
+        size="md"
         placeholder="Guess a word"
+        aria-label="Guess a word"
+        autoComplete="off"
         value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
+        onChange={setInputValue}
       />
       <button type="submit">Submit</button>
     </form>
