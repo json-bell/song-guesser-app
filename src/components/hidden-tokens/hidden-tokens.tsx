@@ -4,14 +4,21 @@ import { Fragment } from "react";
 type HiddenTokensProps = {
   tokens: LayoutToken[];
   words: Record<number, WordState>;
+  // "h1" for the song title.
+  as?: "div" | "h1";
   className?: string;
 };
 
 // Renders title or lyric tokens: formatting verbatim, each word as a blank (or its closest
 // guess) until revealed. Spaces aren't sent, so one goes between adjacent words.
-const HiddenTokens = ({ tokens, words, className }: HiddenTokensProps) => {
+const HiddenTokens = ({
+  tokens,
+  words,
+  as: Container = "div",
+  className,
+}: HiddenTokensProps) => {
   return (
-    <div
+    <Container
       style={{ whiteSpace: "pre-wrap" }}
       className={`font-mono ${className ?? ""}`}
     >
@@ -25,11 +32,14 @@ const HiddenTokens = ({ tokens, words, className }: HiddenTokensProps) => {
         return (
           <Fragment key={token.token_id}>
             {prefix}
+            {/* Revealed words keep the same padding, so revealing one doesn't shift the line. */}
             <button
               className={
-                word.guessIsCorrect
+                "px-1 py-0.5 rounded-[4px] " +
+                (word.guessIsCorrect
                   ? ""
-                  : "relative bg-surface-raised p-[1px] rounded-[4px] group"
+                  : "relative bg-surface-raised group " +
+                    (word.closestGuess ? "" : "text-muted"))
               }
             >
               {word.closestGuess || "_".repeat(word.len)}
@@ -51,7 +61,7 @@ const HiddenTokens = ({ tokens, words, className }: HiddenTokensProps) => {
           </Fragment>
         );
       })}
-    </div>
+    </Container>
   );
 };
 
