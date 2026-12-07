@@ -211,11 +211,16 @@ const GameArea = ({ config }: GameAreaProps) => {
         </ul>
       </fieldset>
       <HiddenTokens
+        as="h1"
         tokens={songLayout.title_tokens}
         words={gameState.words}
-        className="text-2xl font-bold my-4"
+        className="text-3xl font-bold leading-relaxed mt-8 mb-6"
       />
-      <HiddenTokens tokens={songLayout.tokens} words={gameState.words} />
+      <HiddenTokens
+        tokens={songLayout.tokens}
+        words={gameState.words}
+        className="leading-loose"
+      />
     </div>
   );
 };
