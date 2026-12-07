@@ -1,14 +1,299 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens (ticket 007).
+ *
+ * Palette: five colours, each a 50–950 scale. Every colour shares one lightness per step;
+ * a colour only sets its hue (-h) and chroma (-c). Chroma tapers at the light and dark
+ * ends (--c-<step>) to stay close to the sRGB gamut.
+ *
+ * Components never use the palette directly: only the semantic tokens below, exposed to
+ * Tailwind as bg-surface, text-muted, border-border and so on.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --l-50: 0.975;
+  --l-100: 0.95;
+  --l-200: 0.9;
+  --l-300: 0.83;
+  --l-400: 0.72;
+  --l-500: 0.62;
+  --l-600: 0.53;
+  --l-700: 0.45;
+  --l-800: 0.32;
+  --l-900: 0.24;
+  --l-950: 0.17;
+
+  --c-50: 0.25;
+  --c-100: 0.4;
+  --c-200: 0.6;
+  --c-300: 0.8;
+  --c-400: 1;
+  --c-500: 1;
+  --c-600: 1;
+  --c-700: 0.9;
+  --c-800: 0.75;
+  --c-900: 0.6;
+  --c-950: 0.5;
+
+  /* Grey with a mild cool tint. */
+  --neutral-h: 265;
+  --neutral-c: 0.015;
+  --accent-h: 290;
+  --accent-c: 0.15;
+  --success-h: 150;
+  --success-c: 0.14;
+  --warning-h: 75;
+  --warning-c: 0.15;
+  --danger-h: 25;
+  --danger-c: 0.17;
+
+  --neutral-50: oklch(
+    var(--l-50) calc(var(--neutral-c) * var(--c-50)) var(--neutral-h)
+  );
+  --neutral-100: oklch(
+    var(--l-100) calc(var(--neutral-c) * var(--c-100)) var(--neutral-h)
+  );
+  --neutral-200: oklch(
+    var(--l-200) calc(var(--neutral-c) * var(--c-200)) var(--neutral-h)
+  );
+  --neutral-300: oklch(
+    var(--l-300) calc(var(--neutral-c) * var(--c-300)) var(--neutral-h)
+  );
+  --neutral-400: oklch(
+    var(--l-400) calc(var(--neutral-c) * var(--c-400)) var(--neutral-h)
+  );
+  --neutral-500: oklch(
+    var(--l-500) calc(var(--neutral-c) * var(--c-500)) var(--neutral-h)
+  );
+  --neutral-600: oklch(
+    var(--l-600) calc(var(--neutral-c) * var(--c-600)) var(--neutral-h)
+  );
+  --neutral-700: oklch(
+    var(--l-700) calc(var(--neutral-c) * var(--c-700)) var(--neutral-h)
+  );
+  --neutral-800: oklch(
+    var(--l-800) calc(var(--neutral-c) * var(--c-800)) var(--neutral-h)
+  );
+  --neutral-900: oklch(
+    var(--l-900) calc(var(--neutral-c) * var(--c-900)) var(--neutral-h)
+  );
+  --neutral-950: oklch(
+    var(--l-950) calc(var(--neutral-c) * var(--c-950)) var(--neutral-h)
+  );
+
+  --accent-50: oklch(
+    var(--l-50) calc(var(--accent-c) * var(--c-50)) var(--accent-h)
+  );
+  --accent-100: oklch(
+    var(--l-100) calc(var(--accent-c) * var(--c-100)) var(--accent-h)
+  );
+  --accent-200: oklch(
+    var(--l-200) calc(var(--accent-c) * var(--c-200)) var(--accent-h)
+  );
+  --accent-300: oklch(
+    var(--l-300) calc(var(--accent-c) * var(--c-300)) var(--accent-h)
+  );
+  --accent-400: oklch(
+    var(--l-400) calc(var(--accent-c) * var(--c-400)) var(--accent-h)
+  );
+  --accent-500: oklch(
+    var(--l-500) calc(var(--accent-c) * var(--c-500)) var(--accent-h)
+  );
+  --accent-600: oklch(
+    var(--l-600) calc(var(--accent-c) * var(--c-600)) var(--accent-h)
+  );
+  --accent-700: oklch(
+    var(--l-700) calc(var(--accent-c) * var(--c-700)) var(--accent-h)
+  );
+  --accent-800: oklch(
+    var(--l-800) calc(var(--accent-c) * var(--c-800)) var(--accent-h)
+  );
+  --accent-900: oklch(
+    var(--l-900) calc(var(--accent-c) * var(--c-900)) var(--accent-h)
+  );
+  --accent-950: oklch(
+    var(--l-950) calc(var(--accent-c) * var(--c-950)) var(--accent-h)
+  );
+
+  --success-50: oklch(
+    var(--l-50) calc(var(--success-c) * var(--c-50)) var(--success-h)
+  );
+  --success-100: oklch(
+    var(--l-100) calc(var(--success-c) * var(--c-100)) var(--success-h)
+  );
+  --success-200: oklch(
+    var(--l-200) calc(var(--success-c) * var(--c-200)) var(--success-h)
+  );
+  --success-300: oklch(
+    var(--l-300) calc(var(--success-c) * var(--c-300)) var(--success-h)
+  );
+  --success-400: oklch(
+    var(--l-400) calc(var(--success-c) * var(--c-400)) var(--success-h)
+  );
+  --success-500: oklch(
+    var(--l-500) calc(var(--success-c) * var(--c-500)) var(--success-h)
+  );
+  --success-600: oklch(
+    var(--l-600) calc(var(--success-c) * var(--c-600)) var(--success-h)
+  );
+  --success-700: oklch(
+    var(--l-700) calc(var(--success-c) * var(--c-700)) var(--success-h)
+  );
+  --success-800: oklch(
+    var(--l-800) calc(var(--success-c) * var(--c-800)) var(--success-h)
+  );
+  --success-900: oklch(
+    var(--l-900) calc(var(--success-c) * var(--c-900)) var(--success-h)
+  );
+  --success-950: oklch(
+    var(--l-950) calc(var(--success-c) * var(--c-950)) var(--success-h)
+  );
+
+  --warning-50: oklch(
+    var(--l-50) calc(var(--warning-c) * var(--c-50)) var(--warning-h)
+  );
+  --warning-100: oklch(
+    var(--l-100) calc(var(--warning-c) * var(--c-100)) var(--warning-h)
+  );
+  --warning-200: oklch(
+    var(--l-200) calc(var(--warning-c) * var(--c-200)) var(--warning-h)
+  );
+  --warning-300: oklch(
+    var(--l-300) calc(var(--warning-c) * var(--c-300)) var(--warning-h)
+  );
+  --warning-400: oklch(
+    var(--l-400) calc(var(--warning-c) * var(--c-400)) var(--warning-h)
+  );
+  --warning-500: oklch(
+    var(--l-500) calc(var(--warning-c) * var(--c-500)) var(--warning-h)
+  );
+  --warning-600: oklch(
+    var(--l-600) calc(var(--warning-c) * var(--c-600)) var(--warning-h)
+  );
+  --warning-700: oklch(
+    var(--l-700) calc(var(--warning-c) * var(--c-700)) var(--warning-h)
+  );
+  --warning-800: oklch(
+    var(--l-800) calc(var(--warning-c) * var(--c-800)) var(--warning-h)
+  );
+  --warning-900: oklch(
+    var(--l-900) calc(var(--warning-c) * var(--c-900)) var(--warning-h)
+  );
+  --warning-950: oklch(
+    var(--l-950) calc(var(--warning-c) * var(--c-950)) var(--warning-h)
+  );
+
+  --danger-50: oklch(
+    var(--l-50) calc(var(--danger-c) * var(--c-50)) var(--danger-h)
+  );
+  --danger-100: oklch(
+    var(--l-100) calc(var(--danger-c) * var(--c-100)) var(--danger-h)
+  );
+  --danger-200: oklch(
+    var(--l-200) calc(var(--danger-c) * var(--c-200)) var(--danger-h)
+  );
+  --danger-300: oklch(
+    var(--l-300) calc(var(--danger-c) * var(--c-300)) var(--danger-h)
+  );
+  --danger-400: oklch(
+    var(--l-400) calc(var(--danger-c) * var(--c-400)) var(--danger-h)
+  );
+  --danger-500: oklch(
+    var(--l-500) calc(var(--danger-c) * var(--c-500)) var(--danger-h)
+  );
+  --danger-600: oklch(
+    var(--l-600) calc(var(--danger-c) * var(--c-600)) var(--danger-h)
+  );
+  --danger-700: oklch(
+    var(--l-700) calc(var(--danger-c) * var(--c-700)) var(--danger-h)
+  );
+  --danger-800: oklch(
+    var(--l-800) calc(var(--danger-c) * var(--c-800)) var(--danger-h)
+  );
+  --danger-900: oklch(
+    var(--l-900) calc(var(--danger-c) * var(--c-900)) var(--danger-h)
+  );
+  --danger-950: oklch(
+    var(--l-950) calc(var(--danger-c) * var(--c-950)) var(--danger-h)
+  );
+}
+
+/*
+ * Semantic tokens. Light on :root; dark when chosen ([data-theme="dark"]) or when the OS
+ * is dark and light isn't chosen. The two dark blocks must stay identical.
+ * Contrast floors (both themes): text and text-muted ≥ 4.5:1 on bg / surface /
+ * surface-raised; border ≥ 3:1 on bg / surface. Check with scripts/check-contrast.mjs.
+ */
+:root {
+  color-scheme: light;
+  --bg: var(--neutral-50);
+  --surface: var(--neutral-100);
+  --surface-raised: var(--neutral-200);
+  --border: var(--neutral-500);
+  --text: var(--neutral-900);
+  --text-muted: var(--neutral-700);
+  --accent: var(--accent-600);
+  --accent-contrast: var(--neutral-50);
+  --success: var(--success-700);
+  --warning: var(--warning-700);
+  --danger: var(--danger-700);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--neutral-950);
+  --surface: var(--neutral-900);
+  --surface-raised: var(--neutral-800);
+  --border: var(--neutral-600);
+  --text: var(--neutral-50);
+  --text-muted: var(--neutral-400);
+  --accent: var(--accent-400);
+  --accent-contrast: var(--neutral-950);
+  --success: var(--success-400);
+  --warning: var(--warning-400);
+  --danger: var(--danger-400);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: var(--neutral-950);
+    --surface: var(--neutral-900);
+    --surface-raised: var(--neutral-800);
+    --border: var(--neutral-600);
+    --text: var(--neutral-50);
+    --text-muted: var(--neutral-400);
+    --accent: var(--accent-400);
+    --accent-contrast: var(--neutral-950);
+    --success: var(--success-400);
+    --warning: var(--warning-400);
+    --danger: var(--danger-400);
+  }
+}
+
+/* Only semantic colours exist as utilities: Tailwind's default palette is switched off. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
   }
 }
 
@@ -26,8 +311,8 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text);
+  background: var(--bg);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,10 +321,4 @@ body {
 a {
   color: inherit;
   text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
 }

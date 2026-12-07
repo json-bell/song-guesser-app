@@ -29,14 +29,14 @@ const HiddenTokens = ({ tokens, words, className }: HiddenTokensProps) => {
               className={
                 word.guessIsCorrect
                   ? ""
-                  : "relative bg-[#444] p-[1px] rounded-[4px] group"
+                  : "relative bg-surface-raised p-[1px] rounded-[4px] group"
               }
             >
               {word.closestGuess || "_".repeat(word.len)}
               {!word.guessIsCorrect && (
                 <span
                   className={
-                    "text-center absolute inset-0 bg-[#222] rounded-[4px] " +
+                    "text-center absolute inset-0 bg-surface rounded-[4px] " +
                     "opacity-0 transition-opacity ease-in-out duration-3000 " +
                     "group-hover:opacity-100 group-active:opacity-100 group-hover:duration-100 group-active:duration-0"
                   }
