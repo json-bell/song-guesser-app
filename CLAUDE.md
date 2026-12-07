@@ -13,7 +13,8 @@ closest guess and best similarity per word — **all game state lives here**; th
   component). The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
   it. Other components: `hidden-tokens/` (renders title or lyric tokens as blanks / guesses / reveals),
   `guess-input/` and `win-banner/` (shown once every title word is revealed; stats derived in
-  `src/libs/gameStats.ts`). API response types: `src/libs/gameTypes.ts`.
+  `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
+  (similarity → colour; swap the active scale there). API response types: `src/libs/gameTypes.ts`.
 - Every page has `site-header/` (app name + `theme-setting/`: light / dark / match system,
   logic in `src/libs/theme.ts`). Colours are design tokens in `globals.css`; see
   `.claude/rules/components.md`.

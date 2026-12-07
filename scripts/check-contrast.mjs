@@ -14,6 +14,9 @@ const FLOORS = [
     ["bg", "surface", "surface-raised"].map((bg) => [fg, bg, 4.5]),
   ),
   ["accent-contrast", "accent", 4.5],
+  // Hints sit in word boxes (surface-raised); the faintest must stay legible.
+  ["hint-far", "surface-raised", 3],
+  ["hint-near", "surface-raised", 4.5],
   ...["border", "accent", "success", "warning", "danger"].flatMap((fg) =>
     ["bg", "surface"].map((bg) => [fg, bg, 3]),
   ),
