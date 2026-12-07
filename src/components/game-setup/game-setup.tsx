@@ -4,6 +4,8 @@ import { gameUrl, randomSongId } from "@/libs/gameConfig";
 import { Difficulty, GameConfig } from "@/libs/gameTypes";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import NumberSlider from "../number-slider/number-slider";
+import TextInput from "../text-input/text-input";
 
 type GameSetupProps = {
   initialConfig: GameConfig;
@@ -36,10 +38,13 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
     >
       <fieldset>
         <legend>Song Id:</legend>
-        <input
+        <TextInput
+          size="sm"
+          inputMode="numeric"
+          aria-label="Song ID"
           value={songIdInput}
-          onChange={(e) => setSongIdInput(e.target.value)}
-        ></input>
+          onChange={setSongIdInput}
+        />
         <button
           type="button"
           onClick={() => setSongIdInput(`${randomSongId()}`)}
@@ -51,23 +56,14 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       <fieldset>
         <legend>Difficulty (a hint threshold of 1 turns hints off):</legend>
         {SLIDERS.map(({ key, label }) => (
-          <label key={key} className="flex gap-2 items-center">
-            <span className="w-48">{label}</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={difficulty[key]}
-              onChange={(e) =>
-                setDifficulty((curr) => ({
-                  ...curr,
-                  [key]: Number(e.target.value),
-                }))
-              }
-            />
-            <span className="font-mono">{difficulty[key].toFixed(2)}</span>
-          </label>
+          <NumberSlider
+            key={key}
+            label={label}
+            value={difficulty[key]}
+            onChange={(value) =>
+              setDifficulty((curr) => ({ ...curr, [key]: value }))
+            }
+          />
         ))}
       </fieldset>
       <button

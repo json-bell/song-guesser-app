@@ -24,6 +24,7 @@ paths:
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
 - Never render or log hidden lyric text the API didn't reveal.
 - Styling: Tailwind utility classes (v4); `globals.css` holds only base/theme styles.
+- Text and number entry use `TextInput` / `NumberSlider`, not a bare `<input>`.
 - Colours: semantic tokens only (`bg-bg`, `bg-surface`, `bg-surface-raised`, `border-border`,
   `text-muted`, `text-accent`, `bg-accent` + `text-accent-contrast`, `success` / `warning` /
   `danger`). No hex, no `[#…]`, no palette steps; Tailwind's default palette is switched off.
