@@ -14,6 +14,9 @@ closest guess and best similarity per word — **all game state lives here**; th
   it. Other components: `hidden-tokens/` (renders title or lyric tokens as blanks / guesses / reveals),
   `guess-input/` and `win-banner/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). API response types: `src/libs/gameTypes.ts`.
+- Every page has `site-header/` (app name + `theme-setting/`: light / dark / match system,
+  logic in `src/libs/theme.ts`). Colours are design tokens in `globals.css`; see
+  `.claude/rules/components.md`.
 - `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,
   e.g. `http://localhost:8000`). The API only allows CORS from `http://localhost:3000`.
 
@@ -31,6 +34,7 @@ a `package-lock.json`). If a command below is wrong or missing, fix this section
 | Lint      | `npm run lint -- --quiet`                                            |
 | Typecheck | `npx tsc --noEmit --pretty false`                                    |
 | Format    | `npm run format` (check only: `npm run format:check`)                |
+| Contrast  | `npm run check:contrast` — after changing colours in `globals.css`   |
 | Build     | `npm run build` — user runs it; don't run unprompted                 |
 
 The user runs the dev server and builds in their own terminal; assume `npm run dev` is
