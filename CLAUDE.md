@@ -36,6 +36,7 @@ a `package-lock.json`). If a command below is wrong or missing, fix this section
 | Lint      | `npm run lint -- --quiet`                                            |
 | Typecheck | `npx tsc --noEmit --pretty false`                                    |
 | Format    | `npm run format` (check only: `npm run format:check`)                |
+| Test      | `npm test` (Vitest, `src/**/*.test.ts`)                              |
 | Contrast  | `npm run check:contrast` — after changing colours in `globals.css`   |
 | Build     | `npm run build` — user runs it; don't run unprompted                 |
 
@@ -44,7 +45,8 @@ already up on :3000 and ask if it looks down. Read-only `curl` checks against it
 way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
 need the user's playtest.
 
-No test runner exists yet.
+Vitest covers pure logic in `src/libs/` (e.g. `guess.test.ts`, whose cases mirror the API's
+guess-normalising tests: change both together). Components aren't tested yet.
 
 ## Gotchas
 
