@@ -25,7 +25,7 @@ const GuessInput = ({
         onSubmit(inputValue);
         if (clearOnSubmit) setInputValue("");
       }}
-      className={className}
+      className={`flex flex-wrap items-center gap-2 ${className ?? ""}`}
     >
       <TextInput
         size="md"
@@ -35,7 +35,12 @@ const GuessInput = ({
         value={inputValue}
         onChange={setInputValue}
       />
-      <button type="submit">Submit</button>
+      <button
+        type="submit"
+        className="border-2 border-border bg-surface rounded-[8px] px-2 py-1 cursor-pointer"
+      >
+        Submit
+      </button>
       {children}
     </form>
   );
