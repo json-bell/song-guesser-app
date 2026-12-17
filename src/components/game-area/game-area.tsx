@@ -1,7 +1,7 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
-import { splitGuess } from "@/libs/guess";
+import { parseGuess } from "@/libs/guess";
 import { newGameUrl } from "@/libs/gameConfig";
 import { getGameStats } from "@/libs/gameStats";
 import {
@@ -119,11 +119,23 @@ async function onWordGuess({
   piecesInFlight: RefObject<Set<string>>;
   setGuessError: Dispatch<SetStateAction<string | null>>;
 }) {
-  const pieces = [...new Set(splitGuess(typed))].filter(
+  const parsed = parseGuess(typed);
+  if (parsed.kind === "empty") return;
+  if (parsed.kind === "invalid") {
+    setGuessError(
+      `"${typed.trim()}" isn't a valid guess: use one word made of letters, numbers and apostrophes.`,
+    );
+    return;
+  }
+
+  const pieces = [...new Set(parsed.pieces)].filter(
     (piece) =>
       !pastGuesses.includes(piece) && !piecesInFlight.current.has(piece),
   );
-  if (pieces.length === 0) return;
+  if (pieces.length === 0) {
+    setGuessError("Already guessed.");
+    return;
+  }
 
   pieces.forEach((piece) => piecesInFlight.current.add(piece));
   setGuessError(null);
