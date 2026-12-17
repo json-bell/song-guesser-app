@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import TextInput from "../text-input/text-input";
 
 type GuessInputProps = {
   onSubmit: (guess: string) => void;
   clearOnSubmit?: boolean;
   className?: string;
+  // Shown after the submit button (e.g. what the last guess did).
+  children?: ReactNode;
 };
 
 const GuessInput = ({
   onSubmit,
   clearOnSubmit = true,
   className,
+  children,
 }: GuessInputProps) => {
   const [inputValue, setInputValue] = useState<string>("");
 
@@ -33,6 +36,7 @@ const GuessInput = ({
         onChange={setInputValue}
       />
       <button type="submit">Submit</button>
+      {children}
     </form>
   );
 };
