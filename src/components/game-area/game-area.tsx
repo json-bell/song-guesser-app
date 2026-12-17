@@ -2,6 +2,7 @@
 
 import apiClient from "@/libs/apiClient";
 import { parseGuess } from "@/libs/guess";
+import { applyGuess, GuessSummary } from "@/libs/guessResults";
 import { newGameUrl } from "@/libs/gameConfig";
 import { getGameStats } from "@/libs/gameStats";
 import {
@@ -24,10 +25,13 @@ import {
 } from "react";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
+import LastGuessSummary from "../last-guess-summary/last-guess-summary";
 import WinBanner from "../win-banner/win-banner";
 
 type GameState = {
   words: Record<number, WordState>;
+  // Set in the same update as `words`, so it always matches the board.
+  lastGuess: GuessSummary | null;
 };
 
 async function fetchSong(songId: number): Promise<GameStartResponse> {
@@ -54,6 +58,7 @@ function getInitialStateFromLayout(layout: GameStartResponse): GameState {
           },
         ]),
     ),
+    lastGuess: null,
   };
 }
 
@@ -65,33 +70,6 @@ async function fetchWordGuessResults(
     params: { guess, ...difficulty },
   });
   return response.data;
-}
-
-function applyGuessResults(
-  gameState: GameState,
-  results: GuessResponse,
-): GameState {
-  const words = { ...gameState.words };
-
-  // The API doesn't deduplicate across guesses, so keep the best per token.
-  for (const { token_id, similarity } of results.similarities) {
-    const current = words[token_id];
-    // Unknown ids are from a guess sent during a previous game.
-    if (!current || current.similarity >= similarity) continue;
-    words[token_id] = { ...current, closestGuess: results.guess, similarity };
-  }
-
-  for (const { token_id, content } of results.reveals) {
-    if (!words[token_id]) continue;
-    words[token_id] = {
-      ...words[token_id],
-      closestGuess: content,
-      similarity: 1,
-      guessIsCorrect: true,
-    };
-  }
-
-  return { ...gameState, words };
 }
 
 function describeFailedPiece(piece: string, reason: unknown): string {
@@ -160,9 +138,15 @@ async function onWordGuess({
     setPastGuesses((curr) => [...curr, ...pieces]);
     // Compare against the latest state, not the render that started this request,
     // so overlapping guesses can't overwrite a better similarity.
-    setGameState((currGameState) =>
-      currGameState ? results.reduce(applyGuessResults, currGameState) : null,
-    );
+    setGameState((currGameState) => {
+      if (!currGameState) return null;
+      const { words, summary } = applyGuess(
+        currGameState.words,
+        pieces,
+        results,
+      );
+      return { words, lastGuess: summary };
+    });
   } finally {
     pieces.forEach((piece) => piecesInFlight.current.delete(piece));
   }
@@ -265,7 +249,11 @@ const GameArea = ({ config }: GameAreaProps) => {
             setGuessError,
           });
         }}
-      />
+      >
+        {gameState.lastGuess && (
+          <LastGuessSummary summary={gameState.lastGuess} />
+        )}
+      </GuessInput>
       {guessError && <p className="text-danger">{guessError}</p>}
       <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
         <legend>Past guesses ({pastGuesses.length}):</legend>

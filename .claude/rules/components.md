@@ -21,7 +21,9 @@ paths:
   and `GameArea` is keyed by it, so state resets.
 - Guessing: `parseGuess` (`src/libs/guess.ts`) turns typed text into pieces (`can't` →
   `can`, `'t`), or `empty` (ignored) / `invalid` (a message, nothing sent); one request per new piece, sent together. A guess counts only if every piece
-  succeeds; past guesses record the pieces sent, and each counts as a guess.
+  succeeds; past guesses record the pieces sent, and each counts as a guess. Results are
+  applied by the pure `applyGuess` (`src/libs/guessResults.ts`), which also returns what the
+  guess changed (`GuessSummary`, token ids) for the last-guess summary.
 - Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
   insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
