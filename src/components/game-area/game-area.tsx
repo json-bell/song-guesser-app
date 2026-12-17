@@ -237,7 +237,7 @@ const GameArea = ({ config }: GameAreaProps) => {
       {gameHeader}
       {stats.hasWon && <WinBanner stats={stats} />}
       <GuessInput
-        className="sticky top-0"
+        className="sticky top-0 z-10 my-2 border-2 border-border bg-surface p-[8px] rounded-[8px]"
         onSubmit={(typed) => {
           onWordGuess({
             config,
@@ -253,8 +253,9 @@ const GameArea = ({ config }: GameAreaProps) => {
         {gameState.lastGuess && (
           <LastGuessSummary summary={gameState.lastGuess} />
         )}
+        {/* Inside the sticky form, so feedback stays visible while scrolled. */}
+        {guessError && <p className="basis-full text-danger">{guessError}</p>}
       </GuessInput>
-      {guessError && <p className="text-danger">{guessError}</p>}
       <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
         <legend>Past guesses ({pastGuesses.length}):</legend>
         <ul>
