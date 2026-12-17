@@ -19,6 +19,9 @@ paths:
   (`/game/<id>?<thresholds>`), built and parsed only via `src/libs/gameConfig.ts`. It's fixed
   for the whole game: every guess sends the same thresholds. A different config is a new URL,
   and `GameArea` is keyed by it, so state resets.
+- Guessing: `splitGuess` (`src/libs/guess.ts`) turns typed text into pieces (`can't` →
+  `can`, `'t`); one request per new piece, sent together. A guess counts only if every piece
+  succeeds; past guesses record the pieces sent, and each counts as a guess.
 - Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
   insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).

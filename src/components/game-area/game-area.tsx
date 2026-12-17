@@ -1,6 +1,7 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
+import { splitGuess } from "@/libs/guess";
 import { newGameUrl } from "@/libs/gameConfig";
 import { getGameStats } from "@/libs/gameStats";
 import {
@@ -11,8 +12,16 @@ import {
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
+import { isAxiosError } from "axios";
 import Link from "next/link";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import {
+  Dispatch,
+  RefObject,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
 import WinBanner from "../win-banner/win-banner";
@@ -85,29 +94,66 @@ function applyGuessResults(
   return { ...gameState, words };
 }
 
+function describeFailedPiece(piece: string, reason: unknown): string {
+  return isAxiosError(reason) && reason.response?.status === 422
+    ? `"${piece}" is not a word we recognise.`
+    : `"${piece}" couldn't be checked.`;
+}
+
+// A typed guess becomes one request per new piece (`can't` → `can`, `'t`), sent together.
+// It only counts if every piece succeeds: otherwise nothing is applied or recorded.
 async function onWordGuess({
   config,
-  guess,
+  typed,
   setGameState,
   pastGuesses,
   setPastGuesses,
+  piecesInFlight,
+  setGuessError,
 }: {
   config: GameConfig;
-  guess: string;
+  typed: string;
   setGameState: Dispatch<SetStateAction<GameState | null>>;
   pastGuesses: string[];
   setPastGuesses: Dispatch<SetStateAction<string[]>>;
+  piecesInFlight: RefObject<Set<string>>;
+  setGuessError: Dispatch<SetStateAction<string | null>>;
 }) {
-  if (pastGuesses.includes(guess)) return;
-  setPastGuesses((curr) => [...curr, guess]);
-
-  const results = await fetchWordGuessResults(config, guess);
-
-  // Compare against the latest state, not the render that started this request,
-  // so overlapping guesses can't overwrite a better similarity.
-  setGameState((currGameState) =>
-    currGameState ? applyGuessResults(currGameState, results) : null,
+  const pieces = [...new Set(splitGuess(typed))].filter(
+    (piece) =>
+      !pastGuesses.includes(piece) && !piecesInFlight.current.has(piece),
   );
+  if (pieces.length === 0) return;
+
+  pieces.forEach((piece) => piecesInFlight.current.add(piece));
+  setGuessError(null);
+  try {
+    const settled = await Promise.allSettled(
+      pieces.map((piece) => fetchWordGuessResults(config, piece)),
+    );
+
+    const failures = settled.flatMap((outcome, index) =>
+      outcome.status === "rejected"
+        ? [describeFailedPiece(pieces[index], outcome.reason)]
+        : [],
+    );
+    if (failures.length > 0) {
+      setGuessError(failures.join(" "));
+      return;
+    }
+
+    const results = settled.flatMap((outcome) =>
+      outcome.status === "fulfilled" ? [outcome.value] : [],
+    );
+    setPastGuesses((curr) => [...curr, ...pieces]);
+    // Compare against the latest state, not the render that started this request,
+    // so overlapping guesses can't overwrite a better similarity.
+    setGameState((currGameState) =>
+      currGameState ? results.reduce(applyGuessResults, currGameState) : null,
+    );
+  } finally {
+    pieces.forEach((piece) => piecesInFlight.current.delete(piece));
+  }
 }
 
 function describeDifficulty(difficulty: Difficulty): string {
@@ -131,6 +177,10 @@ const GameArea = ({ config }: GameAreaProps) => {
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [guessError, setGuessError] = useState<string | null>(null);
+
+  const piecesInFlight = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     // Ignore a load that finishes after this game has been left.
@@ -192,16 +242,19 @@ const GameArea = ({ config }: GameAreaProps) => {
       {stats.hasWon && <WinBanner stats={stats} />}
       <GuessInput
         className="sticky top-0"
-        onSubmit={(guess) => {
+        onSubmit={(typed) => {
           onWordGuess({
             config,
-            guess,
+            typed,
             setGameState,
             pastGuesses,
             setPastGuesses,
+            piecesInFlight,
+            setGuessError,
           });
         }}
       />
+      {guessError && <p className="text-danger">{guessError}</p>}
       <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
         <legend>Past guesses ({pastGuesses.length}):</legend>
         <ul>
