@@ -1,6 +1,7 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
+import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
 import { parseGuess } from "@/libs/guess";
 import { applyGuess, GuessSummary } from "@/libs/guessResults";
 import { newGameUrl } from "@/libs/gameConfig";
@@ -13,7 +14,6 @@ import {
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
-import { isAxiosError } from "axios";
 import Link from "next/link";
 import {
   Dispatch,
@@ -25,6 +25,7 @@ import {
 } from "react";
 import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
+import Loading from "../loading/loading";
 import LastGuessSummary from "../last-guess-summary/last-guess-summary";
 import WinBanner from "../win-banner/win-banner";
 
@@ -72,12 +73,6 @@ async function fetchWordGuessResults(
   return response.data;
 }
 
-function describeFailedPiece(piece: string, reason: unknown): string {
-  return isAxiosError(reason) && reason.response?.status === 422
-    ? `"${piece}" is not a word we recognise.`
-    : `"${piece}" couldn't be checked.`;
-}
-
 // A typed guess becomes one request per new piece (`can't` → `can`, `'t`), sent together.
 // It only counts if every piece succeeds: otherwise nothing is applied or recorded.
 async function onWordGuess({
@@ -88,6 +83,7 @@ async function onWordGuess({
   setPastGuesses,
   piecesInFlight,
   setGuessError,
+  setGuessesInFlight,
 }: {
   config: GameConfig;
   typed: string;
@@ -95,6 +91,7 @@ async function onWordGuess({
   pastGuesses: string[];
   setPastGuesses: Dispatch<SetStateAction<string[]>>;
   piecesInFlight: RefObject<Set<string>>;
+  setGuessesInFlight: Dispatch<SetStateAction<number>>;
   setGuessError: Dispatch<SetStateAction<string | null>>;
 }) {
   const parsed = parseGuess(typed);
@@ -116,6 +113,7 @@ async function onWordGuess({
   }
 
   pieces.forEach((piece) => piecesInFlight.current.add(piece));
+  setGuessesInFlight((count) => count + 1);
   setGuessError(null);
   try {
     const settled = await Promise.allSettled(
@@ -124,7 +122,7 @@ async function onWordGuess({
 
     const failures = settled.flatMap((outcome, index) =>
       outcome.status === "rejected"
-        ? [describeFailedPiece(pieces[index], outcome.reason)]
+        ? [describeFailedPiece(pieces[index], toRequestFailure(outcome.reason))]
         : [],
     );
     if (failures.length > 0) {
@@ -149,6 +147,7 @@ async function onWordGuess({
     });
   } finally {
     pieces.forEach((piece) => piecesInFlight.current.delete(piece));
+    setGuessesInFlight((count) => count - 1);
   }
 }
 
@@ -177,6 +176,8 @@ const GameArea = ({ config }: GameAreaProps) => {
   const [guessError, setGuessError] = useState<string | null>(null);
 
   const piecesInFlight = useRef<Set<string>>(new Set());
+  // Typed guesses still waiting for the API, to show a loading state meanwhile.
+  const [guessesInFlight, setGuessesInFlight] = useState(0);
 
   useEffect(() => {
     // Ignore a load that finishes after this game has been left.
@@ -222,7 +223,7 @@ const GameArea = ({ config }: GameAreaProps) => {
   }
 
   if (!songLayout || !gameState) {
-    return <div>Loading...</div>;
+    return <Loading label="Loading song" />;
   }
 
   const stats = getGameStats(
@@ -247,9 +248,11 @@ const GameArea = ({ config }: GameAreaProps) => {
             setPastGuesses,
             piecesInFlight,
             setGuessError,
+            setGuessesInFlight,
           });
         }}
       >
+        {guessesInFlight > 0 && <Loading label="Checking" />}
         {gameState.lastGuess && (
           <LastGuessSummary summary={gameState.lastGuess} />
         )}

@@ -14,6 +14,11 @@ export type GameStartResponse = {
   tokens: LayoutToken[];
 };
 
+// Every error the API writes, except FastAPI's own validation errors (detail is a list).
+export type ApiErrorResponse = { detail: string; code: string };
+
+export type RandomSongResponse = { song_id: number };
+
 export type GuessResponse = {
   guess: string;
   similarities: { token_id: number; similarity: number }[];
@@ -37,8 +42,8 @@ export type Difficulty = {
 };
 
 export const DEFAULT_DIFFICULTY: Difficulty = {
-  threshold: 0.6,
-  reveal_threshold: 1,
+  threshold: 0.4,
+  reveal_threshold: 0.8,
   title_threshold: 0.6,
   title_reveal_threshold: 1,
 };
