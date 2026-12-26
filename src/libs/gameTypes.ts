@@ -14,6 +14,11 @@ export type GameStartResponse = {
   tokens: LayoutToken[];
 };
 
+// Every error the API writes, except FastAPI's own validation errors (detail is a list).
+export type ApiErrorResponse = { detail: string; code: string };
+
+export type RandomSongResponse = { song_id: number };
+
 export type GuessResponse = {
   guess: string;
   similarities: { token_id: number; similarity: number }[];

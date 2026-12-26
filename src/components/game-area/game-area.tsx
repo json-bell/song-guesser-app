@@ -1,6 +1,7 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
+import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
 import { parseGuess } from "@/libs/guess";
 import { applyGuess, GuessSummary } from "@/libs/guessResults";
 import { newGameUrl } from "@/libs/gameConfig";
@@ -13,7 +14,6 @@ import {
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
-import { isAxiosError } from "axios";
 import Link from "next/link";
 import {
   Dispatch,
@@ -72,12 +72,6 @@ async function fetchWordGuessResults(
   return response.data;
 }
 
-function describeFailedPiece(piece: string, reason: unknown): string {
-  return isAxiosError(reason) && reason.response?.status === 422
-    ? `"${piece}" is not a word we recognise.`
-    : `"${piece}" couldn't be checked.`;
-}
-
 // A typed guess becomes one request per new piece (`can't` → `can`, `'t`), sent together.
 // It only counts if every piece succeeds: otherwise nothing is applied or recorded.
 async function onWordGuess({
@@ -124,7 +118,7 @@ async function onWordGuess({
 
     const failures = settled.flatMap((outcome, index) =>
       outcome.status === "rejected"
-        ? [describeFailedPiece(pieces[index], outcome.reason)]
+        ? [describeFailedPiece(pieces[index], toRequestFailure(outcome.reason))]
         : [],
     );
     if (failures.length > 0) {
