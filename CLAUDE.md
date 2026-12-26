@@ -11,8 +11,8 @@ closest guess and best similarity per word — **all game state lives here**; th
 - Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form), which navigates
   to `/game/[songId]?<thresholds>` (`game-area/`: fetching and game state, one large client
   component). The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
-  it. Other components: `hidden-tokens/` (renders title or lyric tokens; each word is a `hidden-word/`: blank /
-  hinted guess / revealed),
+  it. Other components: `hidden-tokens/` (renders title or lyric tokens; each word as a blank / hinted guess /
+  reveal),
   `guess-input/` (with a slot after the button for `last-guess-summary/`), `loading/` (the one
   loading indicator, for every loading state) and `win-banner/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
