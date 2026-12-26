@@ -37,8 +37,8 @@ export type Difficulty = {
 };
 
 export const DEFAULT_DIFFICULTY: Difficulty = {
-  threshold: 0.6,
-  reveal_threshold: 1,
+  threshold: 0.4,
+  reveal_threshold: 0.8,
   title_threshold: 0.6,
   title_reveal_threshold: 1,
 };
