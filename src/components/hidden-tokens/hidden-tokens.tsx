@@ -1,9 +1,11 @@
-import { closenessColour } from "@/libs/closenessColour";
+import { closenessColour, HintRange } from "@/libs/closenessColour";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 
 type HiddenTokensProps = {
   tokens: LayoutToken[];
   words: Record<number, WordState>;
+  // The game's hint and reveal thresholds for these tokens, which the hint colours span.
+  hintRange: HintRange;
   // "h1" for the song title.
   as?: "div" | "h1";
   className?: string;
@@ -14,6 +16,7 @@ type HiddenTokensProps = {
 const HiddenTokens = ({
   tokens,
   words,
+  hintRange,
   as: Container = "div",
   className,
 }: HiddenTokensProps) => (
@@ -26,6 +29,7 @@ const HiddenTokens = ({
         key={token.token_id}
         token={token}
         word={words[token.token_id]}
+        hintRange={hintRange}
         followsWord={index > 0 && tokens[index - 1].token_type === "word"}
       />
     ))}
@@ -36,22 +40,24 @@ type TokenProps = {
   token: LayoutToken;
   // Undefined for formatting tokens.
   word: WordState | undefined;
+  hintRange: HintRange;
   followsWord: boolean;
 };
 
 // Spaces aren't sent, so a word straight after another word gets one in front.
-const Token = ({ token, word, followsWord }: TokenProps) => {
+const Token = ({ token, word, hintRange, followsWord }: TokenProps) => {
   if (token.token_type === "formatting" || !word) return <>{token.content}</>;
   return (
     <>
       {followsWord && " "}
-      <Word word={word} />
+      <Word word={word} hintRange={hintRange} />
     </>
   );
 };
 
 type WordProps = {
   word: WordState;
+  hintRange: HintRange;
 };
 
 // Every layer of an unrevealed word shares the button's single grid cell.
@@ -67,7 +73,7 @@ function wordDisplay(word: WordState): WordDisplay {
 // One lyric or title word: blanks until guessed, then the closest guess (coloured by how
 // close it is), then the word itself once revealed. Hovering an unrevealed word shows its
 // length.
-const Word = ({ word }: WordProps) => {
+const Word = ({ word, hintRange }: WordProps) => {
   const display = wordDisplay(word);
 
   if (display === "revealed") {
@@ -91,7 +97,7 @@ const Word = ({ word }: WordProps) => {
       {display === "hinted" && (
         <span
           className={`${CELL} px-1 py-0.5`}
-          style={{ color: closenessColour(word.similarity) }}
+          style={{ color: closenessColour(word.similarity, hintRange) }}
         >
           {word.closestGuess}
         </span>

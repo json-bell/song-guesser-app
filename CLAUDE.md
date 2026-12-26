@@ -16,7 +16,8 @@ closest guess and best similarity per word — **all game state lives here**; th
   `guess-input/` (with a slot after the button for `last-guess-summary/`), `loading/` (the one
   loading indicator, for every loading state) and `win-banner/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
-  (similarity → colour; swap the active scale there). API response types: `src/libs/gameTypes.ts`.
+  (similarity → colour, spread over the game's hint → reveal thresholds; swap the active
+  scale there). API response types: `src/libs/gameTypes.ts`.
 - Every page has `site-header/` (app name + `theme-setting/`: light / dark / match system,
   logic in `src/libs/theme.ts`). Inputs: `text-input/` (styled, controlled, sized) and
   `number-slider/` (slider + number box, range-restricted). Colours are design tokens in `globals.css`; see

@@ -271,11 +271,19 @@ const GameArea = ({ config }: GameAreaProps) => {
         as="h1"
         tokens={songLayout.title_tokens}
         words={gameState.words}
+        hintRange={{
+          hintAt: config.difficulty.title_threshold,
+          revealAt: config.difficulty.title_reveal_threshold,
+        }}
         className="text-3xl font-bold leading-relaxed mt-8 mb-6"
       />
       <HiddenTokens
         tokens={songLayout.tokens}
         words={gameState.words}
+        hintRange={{
+          hintAt: config.difficulty.threshold,
+          revealAt: config.difficulty.reveal_threshold,
+        }}
         className="leading-loose"
       />
     </div>

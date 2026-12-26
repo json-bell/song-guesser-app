@@ -20,4 +20,23 @@ export const hueScale: ClosenessScale = (similarity) => {
 };
 
 // The active scale: swap it here. UI v2 makes this a user setting.
-export const closenessColour: ClosenessScale = emphasisScale;
+const activeScale: ClosenessScale = hueScale;
+
+// The similarities a game can hint at: a word shows a hint from `hintAt`, and is revealed
+// from `revealAt`. The title and the lyrics have their own range.
+export type HintRange = { hintAt: number; revealAt: number };
+
+// Where a similarity sits in the hint range: 0 just hinted, 1 about to be revealed. The
+// whole scale is spread over the range, since similarities outside it never show as hints.
+export function positionInRange(
+  similarity: number,
+  { hintAt, revealAt }: HintRange,
+): number {
+  const span = revealAt - hintAt;
+  if (span <= 0) return 1;
+  return clampToUnit((similarity - hintAt) / span);
+}
+
+export function closenessColour(similarity: number, range: HintRange): string {
+  return activeScale(positionInRange(similarity, range));
+}
