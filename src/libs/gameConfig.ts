@@ -4,13 +4,6 @@ import { DEFAULT_DIFFICULTY, Difficulty, GameConfig } from "@/libs/gameTypes";
 
 export const DEFAULT_SONG_ID = 7;
 
-// Hard-coded until the API can pick a song itself (planned with the daily song).
-export const SONG_COUNT = 220;
-
-export function randomSongId(): number {
-  return Math.floor(Math.random() * SONG_COUNT) + 1;
-}
-
 type SearchParams = { [key: string]: string | string[] | undefined };
 
 const DIFFICULTY_KEYS = Object.keys(DEFAULT_DIFFICULTY) as (keyof Difficulty)[];
