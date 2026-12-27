@@ -25,7 +25,8 @@ closest guess and best similarity per word — **all game state lives here**; th
 - `src/libs/apiErrors.ts` turns a failed request into a message: a 4xx shows the API's
   `detail`; anything else `"x" couldn't be checked (<code>, <status>).`
 - `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,
-  e.g. `http://localhost:8000`). The API only allows CORS from `http://localhost:3000`.
+  e.g. `http://localhost:8000`). The API only allows
+  origins in its `CORS_ORIGINS` (default `http://localhost:3000`).
 
 **API contract:** `../song-guesser-api/docs/api-contract.md` is the source of truth for
 endpoints and response shapes — read it before touching fetch code or response types.
