@@ -51,6 +51,8 @@ already up on :3000 and ask if it looks down. Read-only `curl` checks against it
 way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
 need the user's playtest.
 
+CI (`.github/workflows/ci.yml`) runs all the checks above and a build on every push.
+
 Vitest covers pure logic in `src/libs/` (e.g. `guess.test.ts`, whose cases mirror the API's
 guess-normalising tests: change both together). Components aren't tested yet.
 
