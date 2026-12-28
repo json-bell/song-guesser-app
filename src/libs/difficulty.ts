@@ -50,11 +50,13 @@ export function getDifficultyName(
   );
 }
 
+/** The name, then each pair of thresholds as hint / reveal. */
 export function describeDifficulty(difficulty: Difficulty): string {
-  const format = (value: number) => value.toFixed(2);
+  // At most two decimals, without trailing zeros: 0.4, 0.45, 1.
+  const format = (value: number) => `${Number(value.toFixed(2))}`;
   return (
-    `${getDifficultyName(difficulty)} ` +
-    `(lyrics hint ≥ ${format(difficulty.threshold)}, reveal ≥ ${format(difficulty.reveal_threshold)} · ` +
-    `title hint ≥ ${format(difficulty.title_threshold)}, reveal ≥ ${format(difficulty.title_reveal_threshold)})`
+    `${getDifficultyName(difficulty)} · ` +
+    `lyrics ${format(difficulty.threshold)} / ${format(difficulty.reveal_threshold)} · ` +
+    `title ${format(difficulty.title_threshold)} / ${format(difficulty.title_reveal_threshold)}`
   );
 }

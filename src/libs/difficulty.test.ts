@@ -40,9 +40,12 @@ describe("PRESETS", () => {
 });
 
 describe("describeDifficulty", () => {
-  it("shows the name and the thresholds", () => {
-    expect(describeDifficulty(PRESETS.Easy)).toBe(
-      "Easy (lyrics hint ≥ 0.20, reveal ≥ 0.50 · title hint ≥ 0.40, reveal ≥ 0.70)",
+  it("shows the name and the thresholds, without trailing zeros", () => {
+    expect(describeDifficulty(PRESETS.Medium)).toBe(
+      "Medium · lyrics 0.4 / 0.8 · title 0.6 / 1",
+    );
+    expect(describeDifficulty({ ...PRESETS.Medium, threshold: 0.45 })).toBe(
+      "Custom · lyrics 0.45 / 0.8 · title 0.6 / 1",
     );
   });
 });
