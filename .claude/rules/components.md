@@ -28,7 +28,8 @@ paths:
   insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
 - API errors are `{detail, code}`; show them via `describeFailedPiece` (`src/libs/apiErrors.ts`),
-  never by parsing `detail`. Loading states use the shared `Loading` component.
+  never by parsing `detail`. Loading states use the shared `Loading` component, or
+  `Spinner` beside text. Icons (`src/components/icons/`) and `Spinner` size with the text around them.
 - Never render or log hidden lyric text the API didn't reveal.
 - Styling: Tailwind utility classes (v4); `globals.css` holds only base/theme styles.
 - Text and number entry use `TextInput` / `NumberSlider`, not a bare `<input>`.
