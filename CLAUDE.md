@@ -34,6 +34,13 @@ closest guess and best similarity per word — **all game state lives here**; th
 **API contract:** `../song-guesser-api/docs/api-contract.md` is the source of truth for
 endpoints and response shapes — read it before touching fetch code or response types.
 
+## Production
+
+Live at <https://play-swiftle.vercel.app> (Vercel, free plan). Pushing `main` deploys it.
+`vercel.json` sets the region (London) and `package.json` the Node version (24, as in CI).
+`NEXT_PUBLIC_API_URL` is set in Vercel and baked in at build time, so changing it needs a redeploy.
+Preview deploys can't call the live API: it only accepts the live address.
+
 ## Commands
 
 These are the real, verified commands for this repo. Don't guess alternatives (npm only — there's

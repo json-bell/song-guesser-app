@@ -1,3 +1,7 @@
+# Swiftle (frontend)
+
+A guessing game over Taylor Swift lyrics. Play it: <https://play-swiftle.vercel.app>
+
 ## Running the app
 
 Install dependencies
@@ -12,14 +16,11 @@ First, run the development server:
 npm run dev
 ```
 
-And either connect to the backend
+It needs the backend running locally (see
+[song-guesser-api](https://github.com/json-bell/song-guesser-api)), and its address in `.env.local`:
 
 ```bash
-echo "NEXT_PUBLIC_API_URL=TBD" >> .env.local
+cp .env.example .env.local
 ```
 
-or start the backend locally from the back-end repo and connect locally
-
-```bash
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000" >> .env.local
-```
+The live API only accepts the live app, so it can't be used from `localhost`.
