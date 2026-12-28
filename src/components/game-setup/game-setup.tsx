@@ -91,11 +91,20 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       </fieldset>
       <fieldset>
         <legend>Difficulty (a hint threshold of 1 turns hints off):</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 my-2">
+        <div className="flex flex-wrap gap-2 my-2">
+          {/* Real radios, hidden visually but not from the keyboard or screen readers. The
+              label is the button. Forced colours drop backgrounds, so those need their own. */}
           {DIFFICULTY_OPTIONS.map((option) => (
             <label
               key={option}
-              className="flex gap-1 items-center cursor-pointer"
+              className={
+                "relative border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer " +
+                "hover:bg-surface-raised " +
+                "has-checked:bg-accent has-checked:border-accent has-checked:text-accent-contrast " +
+                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent " +
+                "forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:bg-[Highlight] " +
+                "forced-colors:has-checked:text-[HighlightText]"
+              }
             >
               <input
                 type="radio"
@@ -107,7 +116,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
                   // Custom keeps the current values, as a starting point to adjust.
                   if (option !== "Custom") setDifficulty(PRESETS[option]);
                 }}
-                className="accent-accent cursor-pointer"
+                className="sr-only"
               />
               {option}
             </label>
