@@ -41,13 +41,6 @@ export type Difficulty = {
   title_reveal_threshold: number;
 };
 
-export const DEFAULT_DIFFICULTY: Difficulty = {
-  threshold: 0.4,
-  reveal_threshold: 0.8,
-  title_threshold: 0.6,
-  title_reveal_threshold: 1,
-};
-
 // Chosen before a game starts and fixed for the whole game.
 export type GameConfig = {
   songId: number;

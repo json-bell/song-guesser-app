@@ -10,6 +10,7 @@ type NumberSliderProps = {
   min?: number;
   max?: number;
   step?: number;
+  disabled?: boolean;
 };
 
 const DECIMALS = 2;
@@ -23,6 +24,7 @@ const NumberSlider = ({
   min = 0,
   max = 1,
   step = 0.01,
+  disabled = false,
 }: NumberSliderProps) => {
   const id = useId();
   // What's typed while the box is focused; null shows the current value.
@@ -45,11 +47,13 @@ const NumberSlider = ({
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="accent-accent cursor-pointer"
+        className="accent-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
       />
       <TextInput
         size="sm"
+        disabled={disabled}
         inputMode="decimal"
         aria-label={label}
         value={draft ?? value.toFixed(DECIMALS)}
@@ -65,7 +69,7 @@ const NumberSlider = ({
           if (parsed !== null) onChange(Math.min(max, Math.max(min, parsed)));
           setDraft(null);
         }}
-        className="font-mono text-right"
+        className="font-mono text-right disabled:cursor-not-allowed disabled:text-muted"
       />
     </div>
   );
