@@ -55,8 +55,8 @@ export function describeDifficulty(difficulty: Difficulty): string {
   // At most two decimals, without trailing zeros: 0.4, 0.45, 1.
   const format = (value: number) => `${Number(value.toFixed(2))}`;
   return (
-    `${getDifficultyName(difficulty)} · ` +
-    `lyrics ${format(difficulty.threshold)} / ${format(difficulty.reveal_threshold)} · ` +
-    `title ${format(difficulty.title_threshold)} / ${format(difficulty.title_reveal_threshold)}`
+    `${getDifficultyName(difficulty)} ` +
+    `(lyrics ${format(difficulty.threshold)} / ${format(difficulty.reveal_threshold)} · ` +
+    `title ${format(difficulty.title_threshold)} / ${format(difficulty.title_reveal_threshold)})`
   );
 }

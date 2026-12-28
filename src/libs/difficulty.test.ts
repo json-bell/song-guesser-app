@@ -42,10 +42,10 @@ describe("PRESETS", () => {
 describe("describeDifficulty", () => {
   it("shows the name and the thresholds, without trailing zeros", () => {
     expect(describeDifficulty(PRESETS.Medium)).toBe(
-      "Medium · lyrics 0.4 / 0.8 · title 0.6 / 1",
+      "Medium (lyrics 0.4 / 0.8 · title 0.6 / 1)",
     );
     expect(describeDifficulty({ ...PRESETS.Medium, threshold: 0.45 })).toBe(
-      "Custom · lyrics 0.45 / 0.8 · title 0.6 / 1",
+      "Custom (lyrics 0.45 / 0.8 · title 0.6 / 1)",
     );
   });
 });
