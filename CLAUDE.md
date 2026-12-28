@@ -18,10 +18,13 @@ closest guess and best similarity per word — **all game state lives here**; th
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds; swap the active
   scale there). API response types: `src/libs/gameTypes.ts`.
-- Every page has `site-header/` (app name + `theme-setting/`: light / dark / match system,
+- Every page has `site-header/` (app name + API status + `theme-setting/`: light / dark / match system,
   logic in `src/libs/theme.ts`). Inputs: `text-input/` (styled, controlled, sized) and
   `number-slider/` (slider + number box, range-restricted). Colours are design tokens in `globals.css`; see
   `.claude/rules/components.md`.
+- `src/components/api-status/`: a pill in the header, and a bar under it when the API is slow or
+  failing. `useApiStatus` checks `/health/db` with SWR; never poll it (it keeps the free hosting
+  awake).
 - `src/libs/apiErrors.ts` turns a failed request into a message: a 4xx shows the API's
   `detail`; anything else `"x" couldn't be checked (<code>, <status>).`
 - `src/libs/apiClient.ts`: axios instance, `baseURL = NEXT_PUBLIC_API_URL` (from `.env.local`,

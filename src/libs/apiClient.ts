@@ -5,7 +5,8 @@ const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10000,
+  // The hosted API sleeps when idle and takes about a minute to wake.
+  timeout: 90000,
 });
 
 export default apiClient;

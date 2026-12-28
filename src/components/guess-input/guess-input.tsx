@@ -4,6 +4,8 @@ import TextInput from "../text-input/text-input";
 type GuessInputProps = {
   onSubmit: (guess: string) => void;
   clearOnSubmit?: boolean;
+  // Also stops Enter from submitting; typing still works.
+  isDisabled?: boolean;
   className?: string;
   // Shown after the submit button (e.g. what the last guess did).
   children?: ReactNode;
@@ -12,6 +14,7 @@ type GuessInputProps = {
 const GuessInput = ({
   onSubmit,
   clearOnSubmit = true,
+  isDisabled = false,
   className,
   children,
 }: GuessInputProps) => {
@@ -37,7 +40,8 @@ const GuessInput = ({
       />
       <button
         type="submit"
-        className="border-2 border-border bg-surface rounded-[8px] px-2 py-1 cursor-pointer"
+        disabled={isDisabled}
+        className="border-2 border-border bg-surface rounded-[8px] px-2 py-1 cursor-pointer disabled:opacity-50"
       >
         Submit
       </button>
