@@ -128,7 +128,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
           disabled={!isCustom}
           className="border-2 border-border bg-surface p-[8px] rounded-[8px] disabled:bg-transparent disabled:text-muted"
         >
-          <legend>
+          <legend className="px-1">
             {isCustom ? (
               "Difficulty details"
             ) : (
