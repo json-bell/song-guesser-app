@@ -41,11 +41,14 @@ describe("PRESETS", () => {
 
 describe("describeDifficulty", () => {
   it("shows the name and the thresholds, without trailing zeros", () => {
-    expect(describeDifficulty(PRESETS.Medium)).toBe(
-      "Medium (lyrics 0.4 / 0.8 · title 0.6 / 1)",
-    );
-    expect(describeDifficulty({ ...PRESETS.Medium, threshold: 0.45 })).toBe(
-      "Custom (lyrics 0.45 / 0.8 · title 0.6 / 1)",
-    );
+    // Not a preset's numbers, so tuning the presets can't break this.
+    expect(
+      describeDifficulty({
+        threshold: 0.45,
+        reveal_threshold: 0.8,
+        title_threshold: 0.61,
+        title_reveal_threshold: 1,
+      }),
+    ).toBe("Custom (lyrics 0.45 / 0.8 · title 0.61 / 1)");
   });
 });

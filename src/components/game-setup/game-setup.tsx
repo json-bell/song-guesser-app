@@ -7,6 +7,7 @@ import { gameUrl } from "@/libs/gameConfig";
 import { Difficulty, GameConfig, RandomSongResponse } from "@/libs/gameTypes";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import PadlockIcon from "../icons/padlock-icon";
 import Loading from "../loading/loading";
 import NumberSlider from "../number-slider/number-slider";
 import TextInput from "../text-input/text-input";
@@ -90,12 +91,21 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
         {randomError && <p className="text-danger">{randomError}</p>}
       </fieldset>
       <fieldset>
-        <legend>Difficulty (a hint threshold of 1 turns hints off):</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 my-2">
+        <legend>Difficulty:</legend>
+        <div className="flex flex-wrap gap-2 my-2">
+          {/* Real radios, hidden visually but not from the keyboard or screen readers. The
+              label is the button. Forced colours drop backgrounds, so those need their own. */}
           {DIFFICULTY_OPTIONS.map((option) => (
             <label
               key={option}
-              className="flex gap-1 items-center cursor-pointer"
+              className={
+                "relative border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer " +
+                "hover:bg-surface-raised " +
+                "has-checked:bg-accent has-checked:border-accent has-checked:text-accent-contrast " +
+                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent " +
+                "forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:bg-[Highlight] " +
+                "forced-colors:has-checked:text-[HighlightText]"
+              }
             >
               <input
                 type="radio"
@@ -107,23 +117,41 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
                   // Custom keeps the current values, as a starting point to adjust.
                   if (option !== "Custom") setDifficulty(PRESETS[option]);
                 }}
-                className="accent-accent cursor-pointer"
+                className="sr-only"
               />
               {option}
             </label>
           ))}
         </div>
-        {SLIDERS.map(({ key, label }) => (
-          <NumberSlider
-            key={key}
-            label={label}
-            disabled={!isCustom}
-            value={difficulty[key]}
-            onChange={(value) =>
-              setDifficulty((curr) => ({ ...curr, [key]: value }))
-            }
-          />
-        ))}
+        {/* Disabling the fieldset disables every input in it. */}
+        <fieldset
+          disabled={!isCustom}
+          className="border-2 border-border bg-surface p-[8px] rounded-[8px] disabled:bg-transparent disabled:text-muted"
+        >
+          <legend className="px-1">
+            {isCustom ? (
+              "Difficulty details"
+            ) : (
+              <>
+                <PadlockIcon className="mr-1 align-[-0.125em]" />
+                Difficulty details (select Custom to edit)
+              </>
+            )}
+          </legend>
+          {SLIDERS.map(({ key, label }) => (
+            <NumberSlider
+              key={key}
+              label={label}
+              value={difficulty[key]}
+              onChange={(value) =>
+                setDifficulty((curr) => ({ ...curr, [key]: value }))
+              }
+            />
+          ))}
+          <p className="text-sm text-muted mt-2">
+            A hint threshold of 1 turns hints off.
+          </p>
+        </fieldset>
       </fieldset>
       <button
         type="submit"

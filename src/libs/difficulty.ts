@@ -14,12 +14,12 @@ export const PRESETS: Record<PresetName, Difficulty> = {
   },
   Medium: {
     threshold: 0.4,
-    reveal_threshold: 0.8,
+    reveal_threshold: 0.7,
     title_threshold: 0.6,
-    title_reveal_threshold: 1,
+    title_reveal_threshold: 0.9,
   },
   Hard: {
-    threshold: 0.5,
+    threshold: 0.6,
     reveal_threshold: 0.8,
     title_threshold: 0.8,
     title_reveal_threshold: 1,

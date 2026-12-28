@@ -10,13 +10,13 @@ type NumberSliderProps = {
   min?: number;
   max?: number;
   step?: number;
-  disabled?: boolean;
 };
 
 const DECIMALS = 2;
 
 // A slider and a number box for one value, kept in sync. Only in-range numbers ever reach
 // onChange: typing commits valid values as you go, and leaving the box clamps or reverts.
+// To disable it, put it in a disabled <fieldset>.
 const NumberSlider = ({
   label,
   value,
@@ -24,7 +24,6 @@ const NumberSlider = ({
   min = 0,
   max = 1,
   step = 0.01,
-  disabled = false,
 }: NumberSliderProps) => {
   const id = useId();
   // What's typed while the box is focused; null shows the current value.
@@ -47,13 +46,11 @@ const NumberSlider = ({
         max={max}
         step={step}
         value={value}
-        disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
         className="accent-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
       />
       <TextInput
         size="sm"
-        disabled={disabled}
         inputMode="decimal"
         aria-label={label}
         value={draft ?? value.toFixed(DECIMALS)}
