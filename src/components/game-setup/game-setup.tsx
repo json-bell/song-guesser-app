@@ -2,6 +2,7 @@
 
 import apiClient from "@/libs/apiClient";
 import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
+import { getDifficultyName, PRESET_NAMES, PRESETS } from "@/libs/difficulty";
 import { gameUrl } from "@/libs/gameConfig";
 import { Difficulty, GameConfig, RandomSongResponse } from "@/libs/gameTypes";
 import { useRouter } from "next/navigation";
@@ -26,11 +27,19 @@ const SLIDERS: { key: keyof Difficulty; label: string }[] = [
   { key: "title_reveal_threshold", label: "Title: reveal when ≥" },
 ];
 
+const DIFFICULTY_OPTIONS = [...PRESET_NAMES, "Custom"] as const;
+
 // Everything chosen here is locked in for the whole game once it starts.
 const GameSetup = ({ initialConfig }: GameSetupProps) => {
   const router = useRouter();
   const [songIdInput, setSongIdInput] = useState(`${initialConfig.songId}`);
   const [difficulty, setDifficulty] = useState(initialConfig.difficulty);
+  // Only decides whether the sliders are unlocked. It can't be worked out from the
+  // thresholds: Custom starts on the last preset's values, and may pass through another's.
+  const [isCustom, setIsCustom] = useState(
+    getDifficultyName(initialConfig.difficulty) === "Custom",
+  );
+  const selectedOption = isCustom ? "Custom" : getDifficultyName(difficulty);
   const [isPickingSong, setIsPickingSong] = useState(false);
   const [randomError, setRandomError] = useState<string | null>(null);
 
@@ -82,10 +91,33 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       </fieldset>
       <fieldset>
         <legend>Difficulty (a hint threshold of 1 turns hints off):</legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 my-2">
+          {DIFFICULTY_OPTIONS.map((option) => (
+            <label
+              key={option}
+              className="flex gap-1 items-center cursor-pointer"
+            >
+              <input
+                type="radio"
+                name="difficulty"
+                value={option}
+                checked={selectedOption === option}
+                onChange={() => {
+                  setIsCustom(option === "Custom");
+                  // Custom keeps the current values, as a starting point to adjust.
+                  if (option !== "Custom") setDifficulty(PRESETS[option]);
+                }}
+                className="accent-accent cursor-pointer"
+              />
+              {option}
+            </label>
+          ))}
+        </div>
         {SLIDERS.map(({ key, label }) => (
           <NumberSlider
             key={key}
             label={label}
+            disabled={!isCustom}
             value={difficulty[key]}
             onChange={(value) =>
               setDifficulty((curr) => ({ ...curr, [key]: value }))

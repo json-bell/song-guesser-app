@@ -1,12 +1,11 @@
-import { DEFAULT_DIFFICULTY, Difficulty, GameConfig } from "@/libs/gameTypes";
+import { DEFAULT_DIFFICULTY, DIFFICULTY_KEYS } from "@/libs/difficulty";
+import { Difficulty, GameConfig } from "@/libs/gameTypes";
 
 // A game's URL holds its whole config: /game/<songId>?<the four thresholds>.
 
 export const DEFAULT_SONG_ID = 7;
 
 type SearchParams = { [key: string]: string | string[] | undefined };
-
-const DIFFICULTY_KEYS = Object.keys(DEFAULT_DIFFICULTY) as (keyof Difficulty)[];
 
 function difficultyQuery(difficulty: Difficulty): string {
   return new URLSearchParams(

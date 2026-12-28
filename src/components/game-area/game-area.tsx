@@ -2,12 +2,12 @@
 
 import apiClient from "@/libs/apiClient";
 import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
+import { describeDifficulty } from "@/libs/difficulty";
 import { parseGuess } from "@/libs/guess";
 import { applyGuess, GuessSummary } from "@/libs/guessResults";
 import { newGameUrl } from "@/libs/gameConfig";
 import { getGameStats } from "@/libs/gameStats";
 import {
-  Difficulty,
   GameConfig,
   GameStartResponse,
   GuessResponse,
@@ -151,14 +151,6 @@ async function onWordGuess({
   }
 }
 
-function describeDifficulty(difficulty: Difficulty): string {
-  const format = (value: number) => value.toFixed(2);
-  return (
-    `lyrics hint ≥ ${format(difficulty.threshold)}, reveal ≥ ${format(difficulty.reveal_threshold)} · ` +
-    `title hint ≥ ${format(difficulty.title_threshold)}, reveal ≥ ${format(difficulty.title_reveal_threshold)}`
-  );
-}
-
 type GameAreaProps = {
   // From the URL, and fixed for the whole game.
   config: GameConfig;
@@ -202,7 +194,8 @@ const GameArea = ({ config }: GameAreaProps) => {
   const gameHeader = (
     <div className="flex gap-4 items-center">
       <span>
-        Song {config.songId} · {describeDifficulty(config.difficulty)}
+        Song {config.songId} · Difficulty:{" "}
+        {describeDifficulty(config.difficulty)}
       </span>
       <Link
         href={newGameUrl(config)}
