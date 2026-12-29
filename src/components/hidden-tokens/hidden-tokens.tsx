@@ -29,7 +29,7 @@ const HiddenTokens = ({
 }: HiddenTokensProps) => (
   <Container
     style={{ whiteSpace: "pre-wrap" }}
-    className={`font-mono flex flex-col gap-2.5 leading-[1.75] ${className ?? ""}`}
+    className={`font-mono flex flex-col gap-2.5 leading-[1.875] ${className ?? ""}`}
   >
     {splitIntoLines(tokens).map((line, lineIndex) => (
       // min-h gives the empty line between verses its height.
@@ -69,9 +69,8 @@ const OUTLINES: Record<Highlight, string> = {
 };
 
 // Shorter than a row of text, so boxes and their outlines don't touch the rows around them.
-const BOX = "rounded-[4px] leading-tight";
-// No top padding: a blank's underscores already leave space above them.
-const PADDING = "px-1 pb-0.5";
+const BOX = "rounded-[4px] leading-snug";
+const PADDING = "px-1 py-0.25";
 
 // Every layer of an unrevealed word shares the button's single grid cell.
 const CELL = `col-start-1 row-start-1 ${PADDING}`;
