@@ -13,9 +13,9 @@ import {
 } from "@/libs/displaySettings";
 import { StoredChoice, subscribeToChoices } from "@/libs/storedChoice";
 import { useStoredChoice } from "@/libs/useStoredChoice";
-import { useEffect, useId, useRef } from "react";
-import CrossIcon from "../icons/cross-icon";
+import { useEffect } from "react";
 import MenuIcon from "../icons/menu-icon";
+import Modal, { ModalRef } from "../modal/modal";
 import RadioButtons, { RadioOption } from "../radio-buttons/radio-buttons";
 import SettingsSample from "./settings-sample";
 import { HintStrip, OutlineSwatch } from "./swatches";
@@ -88,11 +88,13 @@ const Setting = <Value extends string>({
   );
 };
 
-// The burger button and the settings it opens. showModal() keeps focus inside, closes on
-// Escape, and gives focus back to the button.
-const SettingsMenu = () => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+type SettingsMenuProps = {
+  dialogRef: ModalRef;
+  onViewTutorial: () => void;
+};
+
+// The burger button and the settings it opens.
+const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
   const [hintColours] = useStoredChoice(HINT_COLOURS);
   const [dimming] = useStoredChoice(DIMMING);
 
@@ -111,62 +113,40 @@ const SettingsMenu = () => {
       >
         <MenuIcon />
       </button>
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        // The content fills the dialog, so a click on the dialog itself is on its backdrop.
-        onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
-        className={
-          "m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto " +
-          "overscroll-contain border-2 border-border bg-surface text-text rounded-[8px] " +
-          "backdrop:bg-scrim"
-        }
-      >
-        <div className="flex flex-col gap-3 p-4">
-          <div className="flex justify-between items-center">
-            <h2 id={titleId} className="text-lg font-bold">
-              Settings
-            </h2>
-            <button
-              type="button"
-              aria-label="Close settings"
-              onClick={() => dialogRef.current?.close()}
-              className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
-            >
-              <CrossIcon />
-            </button>
-          </div>
-          <SettingsSample />
-          <Setting choice={THEME} legend="Theme:" options={THEME_OPTIONS} />
-          <Setting
-            choice={HINT_COLOURS}
-            legend="Hint colours, far to close:"
-            options={HINT_COLOUR_LABELS.map((option) => ({
-              ...option,
-              swatch: (
-                <HintStrip hintColours={option.value} dimming={dimming} />
-              ),
-            }))}
-          />
-          <Setting
-            choice={DIMMING}
-            legend="Dim far hints:"
-            options={DIMMING_LABELS.map((option) => ({
-              ...option,
-              swatch: (
-                <HintStrip hintColours={hintColours} dimming={option.value} />
-              ),
-            }))}
-          />
-          <Setting
-            choice={OUTLINES}
-            legend="Outlines (revealed, hinted, already found):"
-            options={OUTLINE_OPTIONS}
-          />
-        </div>
-      </dialog>
+      <Modal dialogRef={dialogRef} title="Settings">
+        <button
+          type="button"
+          onClick={onViewTutorial}
+          className="self-start border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
+        >
+          View tutorial
+        </button>
+        <SettingsSample />
+        <Setting choice={THEME} legend="Theme:" options={THEME_OPTIONS} />
+        <Setting
+          choice={HINT_COLOURS}
+          legend="Hint colours, far to close:"
+          options={HINT_COLOUR_LABELS.map((option) => ({
+            ...option,
+            swatch: <HintStrip hintColours={option.value} dimming={dimming} />,
+          }))}
+        />
+        <Setting
+          choice={DIMMING}
+          legend="Dim far hints:"
+          options={DIMMING_LABELS.map((option) => ({
+            ...option,
+            swatch: (
+              <HintStrip hintColours={hintColours} dimming={option.value} />
+            ),
+          }))}
+        />
+        <Setting
+          choice={OUTLINES}
+          legend="Outlines (revealed, hinted, already found):"
+          options={OUTLINE_OPTIONS}
+        />
+      </Modal>
     </>
   );
 };
