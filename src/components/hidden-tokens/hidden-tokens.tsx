@@ -29,7 +29,7 @@ const HiddenTokens = ({
 }: HiddenTokensProps) => (
   <Container
     style={{ whiteSpace: "pre-wrap" }}
-    className={`font-mono flex flex-col gap-2.5 leading-[1.875] ${className ?? ""}`}
+    className={`font-mono flex flex-col gap-2.5 leading-[2.25] ${className ?? ""}`}
   >
     {splitIntoLines(tokens).map((line, lineIndex) => (
       // min-h gives the empty line between verses its height.
@@ -61,16 +61,16 @@ type WordProps = {
 // gives way to the browser's focus ring.
 const OUTLINES: Record<Highlight, string> = {
   revealed:
-    "not-focus-visible:outline-2 not-focus-visible:outline-mark-revealed",
+    "not-focus-visible:outline-1 not-focus-visible:outline-mark-revealed",
   hinted:
-    "not-focus-visible:outline-2 not-focus-visible:outline-dashed not-focus-visible:outline-mark-hinted",
+    "not-focus-visible:outline-1 not-focus-visible:outline-dashed not-focus-visible:outline-mark-hinted",
   alreadyFound:
-    "not-focus-visible:outline-1 not-focus-visible:outline-mark-already-found",
+    "not-focus-visible:outline-1 not-focus-visible:outline-dotted not-focus-visible:outline-mark-already-found",
 };
 
 // Shorter than a row of text, so boxes and their outlines don't touch the rows around them.
 const BOX = "rounded-[4px] leading-snug";
-const PADDING = "px-1 py-0.25";
+const PADDING = "p-1";
 
 // Every layer of an unrevealed word shares the button's single grid cell.
 const CELL = `col-start-1 row-start-1 ${PADDING}`;
