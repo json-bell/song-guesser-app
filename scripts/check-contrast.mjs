@@ -20,6 +20,12 @@ const FLOORS = [
   ...["border", "accent", "success", "warning", "danger"].flatMap((fg) =>
     ["bg", "surface"].map((bg) => [fg, bg, 3]),
   ),
+  // Outlines around words on the page or in their boxes, and text in the surface panels.
+  ...["mark-revealed", "mark-hinted", "mark-already-found"].flatMap((fg) => [
+    [fg, "bg", 3],
+    [fg, "surface-raised", 3],
+    [fg, "surface", 4.5],
+  ]),
 ];
 
 function numberVar(name) {

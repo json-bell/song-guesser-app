@@ -31,6 +31,9 @@ export type WordState = {
   guessIsCorrect: boolean;
   closestGuess: null | string;
   similarity: number;
+  // The guess credited with the current hint or reveal. Once revealed, closestGuess holds the
+  // real word instead, which can differ from the guess.
+  foundBy: null | string;
 };
 
 // Sent as-is as /game/guess query params, so the keys match the API's names.

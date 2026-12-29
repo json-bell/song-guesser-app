@@ -4,7 +4,11 @@ import apiClient from "@/libs/apiClient";
 import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
 import { describeDifficulty } from "@/libs/difficulty";
 import { parseGuess } from "@/libs/guess";
-import { applyGuess, GuessSummary } from "@/libs/guessResults";
+import {
+  getGuessEffect,
+  getHighlights,
+  replayGuesses,
+} from "@/libs/guessResults";
 import { newGameUrl } from "@/libs/gameConfig";
 import { getGameStats } from "@/libs/gameStats";
 import {
@@ -20,6 +24,7 @@ import {
   RefObject,
   SetStateAction,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -27,13 +32,8 @@ import GuessInput from "../guess-input/guess-input";
 import HiddenTokens from "../hidden-tokens/hidden-tokens";
 import Loading from "../loading/loading";
 import LastGuessSummary from "../last-guess-summary/last-guess-summary";
+import PastGuesses from "../past-guesses/past-guesses";
 import WinBanner from "../win-banner/win-banner";
-
-type GameState = {
-  words: Record<number, WordState>;
-  // Set in the same update as `words`, so it always matches the board.
-  lastGuess: GuessSummary | null;
-};
 
 async function fetchSong(songId: number): Promise<GameStartResponse> {
   const response = await apiClient.get<GameStartResponse>(
@@ -42,25 +42,23 @@ async function fetchSong(songId: number): Promise<GameStartResponse> {
   return response.data;
 }
 
-function getInitialStateFromLayout(layout: GameStartResponse): GameState {
+function getBlankWords(layout: GameStartResponse): Record<number, WordState> {
   // Title and lyric token ids never collide, so both share one state map.
   const allTokens: LayoutToken[] = [...layout.title_tokens, ...layout.tokens];
-  return {
-    words: Object.fromEntries(
-      allTokens
-        .filter((token) => token.token_type === "word")
-        .map(({ length, token_id }): [number, WordState] => [
-          token_id,
-          {
-            closestGuess: null,
-            len: length,
-            similarity: -1,
-            guessIsCorrect: false,
-          },
-        ]),
-    ),
-    lastGuess: null,
-  };
+  return Object.fromEntries(
+    allTokens
+      .filter((token) => token.token_type === "word")
+      .map(({ length, token_id }): [number, WordState] => [
+        token_id,
+        {
+          closestGuess: null,
+          len: length,
+          similarity: -1,
+          guessIsCorrect: false,
+          foundBy: null,
+        },
+      ]),
+  );
 }
 
 async function fetchWordGuessResults(
@@ -74,22 +72,23 @@ async function fetchWordGuessResults(
 }
 
 // A typed guess becomes one request per new piece (`can't` → `can`, `'t`), sent together.
-// It only counts if every piece succeeds: otherwise nothing is applied or recorded.
+// It only counts if every piece succeeds: otherwise nothing is applied or recorded. Repeating
+// a guess sends nothing, and shows what it accounts for now.
 async function onWordGuess({
   config,
   typed,
-  setGameState,
-  pastGuesses,
-  setPastGuesses,
+  responses,
+  setResponses,
+  setShownGuess,
   piecesInFlight,
   setGuessError,
   setGuessesInFlight,
 }: {
   config: GameConfig;
   typed: string;
-  setGameState: Dispatch<SetStateAction<GameState | null>>;
-  pastGuesses: string[];
-  setPastGuesses: Dispatch<SetStateAction<string[]>>;
+  responses: GuessResponse[];
+  setResponses: Dispatch<SetStateAction<GuessResponse[]>>;
+  setShownGuess: Dispatch<SetStateAction<string[]>>;
   piecesInFlight: RefObject<Set<string>>;
   setGuessesInFlight: Dispatch<SetStateAction<number>>;
   setGuessError: Dispatch<SetStateAction<string | null>>;
@@ -103,11 +102,14 @@ async function onWordGuess({
     return;
   }
 
-  const pieces = [...new Set(parsed.pieces)].filter(
-    (piece) =>
-      !pastGuesses.includes(piece) && !piecesInFlight.current.has(piece),
+  const allPieces = [...new Set(parsed.pieces)];
+  const isPast = (piece: string) =>
+    responses.some((response) => response.guess === piece);
+  const pieces = allPieces.filter(
+    (piece) => !isPast(piece) && !piecesInFlight.current.has(piece),
   );
   if (pieces.length === 0) {
+    if (allPieces.every(isPast)) setShownGuess(allPieces);
     setGuessError("Already guessed.");
     return;
   }
@@ -133,18 +135,8 @@ async function onWordGuess({
     const results = settled.flatMap((outcome) =>
       outcome.status === "fulfilled" ? [outcome.value] : [],
     );
-    setPastGuesses((curr) => [...curr, ...pieces]);
-    // Compare against the latest state, not the render that started this request,
-    // so overlapping guesses can't overwrite a better similarity.
-    setGameState((currGameState) => {
-      if (!currGameState) return null;
-      const { words, summary } = applyGuess(
-        currGameState.words,
-        pieces,
-        results,
-      );
-      return { words, lastGuess: summary };
-    });
+    setResponses((curr) => [...curr, ...results]);
+    setShownGuess(allPieces);
   } finally {
     pieces.forEach((piece) => piecesInFlight.current.delete(piece));
     setGuessesInFlight((count) => count - 1);
@@ -157,11 +149,19 @@ type GameAreaProps = {
 };
 
 const GameArea = ({ config }: GameAreaProps) => {
-  const [pastGuesses, setPastGuesses] = useState<string[]>([]);
-
   const [songLayout, setSongLayout] = useState<GameStartResponse | null>(null);
 
-  const [gameState, setGameState] = useState<GameState | null>(null);
+  // Every guess's response, in order. The board is worked out from these.
+  const [responses, setResponses] = useState<GuessResponse[]>([]);
+
+  // The pieces of the guess to summarise and outline: the latest, or a repeated one.
+  const [shownGuess, setShownGuess] = useState<string[]>([]);
+
+  const words = useMemo(
+    () =>
+      songLayout ? replayGuesses(getBlankWords(songLayout), responses) : {},
+    [songLayout, responses],
+  );
 
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -180,7 +180,6 @@ const GameArea = ({ config }: GameAreaProps) => {
         if (isStale) return;
 
         setSongLayout(initialLayout);
-        setGameState(getInitialStateFromLayout(initialLayout));
       } catch {
         if (!isStale) setLoadError(`Couldn't load song ${songId}.`);
       }
@@ -215,16 +214,22 @@ const GameArea = ({ config }: GameAreaProps) => {
     );
   }
 
-  if (!songLayout || !gameState) {
+  if (!songLayout) {
     return <Loading label="Loading song" />;
   }
 
   const stats = getGameStats(
     songLayout.title_tokens,
     songLayout.tokens,
-    gameState.words,
-    pastGuesses.length,
+    words,
+    responses.length,
   );
+
+  const shownEffect = getGuessEffect(
+    words,
+    responses.filter((response) => shownGuess.includes(response.guess)),
+  );
+  const highlights = getHighlights(shownEffect);
 
   return (
     <div>
@@ -237,9 +242,9 @@ const GameArea = ({ config }: GameAreaProps) => {
           onWordGuess({
             config,
             typed,
-            setGameState,
-            pastGuesses,
-            setPastGuesses,
+            responses,
+            setResponses,
+            setShownGuess,
             piecesInFlight,
             setGuessError,
             setGuessesInFlight,
@@ -247,38 +252,32 @@ const GameArea = ({ config }: GameAreaProps) => {
         }}
       >
         {guessesInFlight > 0 && <Loading label="Checking" />}
-        {gameState.lastGuess && (
-          <LastGuessSummary summary={gameState.lastGuess} />
+        {shownGuess.length > 0 && (
+          <LastGuessSummary pieces={shownGuess} effect={shownEffect} />
         )}
         {/* Inside the sticky form, so feedback stays visible while scrolled. */}
         {guessError && <p className="basis-full text-danger">{guessError}</p>}
       </GuessInput>
-      <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
-        <legend>Past guesses ({pastGuesses.length}):</legend>
-        <ul>
-          {pastGuesses.map((guess) => (
-            <li key={guess}>{guess}</li>
-          ))}
-        </ul>
-      </fieldset>
+      <PastGuesses responses={responses} words={words} />
       <HiddenTokens
         as="h1"
         tokens={songLayout.title_tokens}
-        words={gameState.words}
+        words={words}
+        highlights={highlights}
         hintRange={{
           hintAt: config.difficulty.title_threshold,
           revealAt: config.difficulty.title_reveal_threshold,
         }}
-        className="text-3xl font-bold leading-relaxed mt-8 mb-6"
+        className="text-3xl font-bold mt-8 mb-6"
       />
       <HiddenTokens
         tokens={songLayout.tokens}
-        words={gameState.words}
+        words={words}
+        highlights={highlights}
         hintRange={{
           hintAt: config.difficulty.threshold,
           revealAt: config.difficulty.reveal_threshold,
         }}
-        className="leading-loose"
       />
     </div>
   );
