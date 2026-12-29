@@ -1,7 +1,6 @@
-// How the game looks (tickets 007 and 029), saved in this browser. Each setting's first option
-// is its default.
-export const DISPLAY_SETTINGS = {
-  theme: ["system", "light", "dark"],
+// How the game looks (tickets 007 and 029), saved in this browser: each setting's options.
+const DISPLAY_SETTINGS = {
+  theme: ["dark", "light", "system"],
   hintColours: ["red-green", "orange-purple", "grey"],
   dimming: ["off", "weak", "strong"],
   outlines: [
@@ -20,6 +19,15 @@ export type DisplaySetting<Name extends DisplaySettingName> =
 export type HintColours = DisplaySetting<"hintColours">;
 export type Dimming = DisplaySetting<"dimming">;
 
+export const DEFAULT_DISPLAY_SETTINGS: {
+  [Name in DisplaySettingName]: DisplaySetting<Name>;
+} = {
+  theme: "dark",
+  hintColours: "red-green",
+  dimming: "weak",
+  outlines: "green-purple",
+};
+
 const SETTING_NAMES = Object.keys(DISPLAY_SETTINGS) as DisplaySettingName[];
 
 const STORAGE_KEYS: Record<DisplaySettingName, string> = {
@@ -29,9 +37,8 @@ const STORAGE_KEYS: Record<DisplaySettingName, string> = {
   outlines: "swiftle-outlines",
 };
 
-// These two are data attributes on <html>, which globals.css turns into colours. A default has
-// no attribute, so "system" follows prefers-color-scheme. Hint colours are set per word, in
-// closenessColour.ts.
+// These two are data attributes on <html>, which globals.css turns into colours. layout.tsx
+// renders their defaults. Hint colours are set per word, in closenessColour.ts.
 const ATTRIBUTE_SETTINGS = ["theme", "outlines"] as const;
 
 const CHANGE_EVENT = "swiftle-display-settings-change";
@@ -40,12 +47,6 @@ const CHANGE_EVENT = "swiftle-display-settings-change";
 // They still apply until the page is reloaded.
 const unsaved = new Map<DisplaySettingName, string>();
 
-export function defaultDisplaySetting<Name extends DisplaySettingName>(
-  name: Name,
-): DisplaySetting<Name> {
-  return DISPLAY_SETTINGS[name][0];
-}
-
 /** The default, unless the value is one of the setting's options. */
 export function parseDisplaySetting<Name extends DisplaySettingName>(
   name: Name,
@@ -53,7 +54,7 @@ export function parseDisplaySetting<Name extends DisplaySettingName>(
 ): DisplaySetting<Name> {
   const options: readonly DisplaySetting<Name>[] = DISPLAY_SETTINGS[name];
   return (
-    options.find((option) => option === value) ?? defaultDisplaySetting(name)
+    options.find((option) => option === value) ?? DEFAULT_DISPLAY_SETTINGS[name]
   );
 }
 
@@ -72,9 +73,7 @@ export function readDisplaySetting<Name extends DisplaySettingName>(
 function applyAttributes() {
   const { dataset } = document.documentElement;
   for (const name of ATTRIBUTE_SETTINGS) {
-    const value = readDisplaySetting(name);
-    if (value === defaultDisplaySetting(name)) delete dataset[name];
-    else dataset[name] = value;
+    dataset[name] = readDisplaySetting(name);
   }
 }
 
@@ -110,11 +109,12 @@ export function subscribeToDisplaySettings(onChange: () => void) {
   };
 }
 
-// Inlined in <head> so the saved attributes apply before the first paint (no flash).
+// Inlined in <head> so the saved attributes apply before the first paint (no flash). Anything
+// that isn't an option is ignored, leaving the default.
 const INIT_SETTINGS = ATTRIBUTE_SETTINGS.map((name) => [
   name,
   STORAGE_KEYS[name],
-  DISPLAY_SETTINGS[name].slice(1),
+  DISPLAY_SETTINGS[name],
 ]);
 export const DISPLAY_INIT_SCRIPT = `try{${JSON.stringify(
   INIT_SETTINGS,

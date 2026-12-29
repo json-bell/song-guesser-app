@@ -16,9 +16,9 @@ import SettingsSample from "./settings-sample";
 import { HintStrip, OutlineSwatch } from "./swatches";
 
 const THEME_OPTIONS: RadioOption<DisplaySetting<"theme">>[] = [
-  { value: "system", label: "Match system" },
-  { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+  { value: "system", label: "Match system" },
 ];
 
 const HINT_COLOUR_LABELS: { value: HintColours; label: string }[] = [
