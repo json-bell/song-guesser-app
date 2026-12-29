@@ -3,10 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import styles from "./layout.module.css";
 import SiteHeader from "@/components/site-header/site-header";
-import {
-  DEFAULT_DISPLAY_SETTINGS,
-  DISPLAY_INIT_SCRIPT,
-} from "@/libs/displaySettings";
+import { DISPLAY_INIT_SCRIPT, OUTLINES, THEME } from "@/libs/displaySettings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,8 +30,8 @@ export default function RootLayout({
     // server's <html> can differ.
     <html
       lang="en"
-      data-theme={DEFAULT_DISPLAY_SETTINGS.theme}
-      data-outlines={DEFAULT_DISPLAY_SETTINGS.outlines}
+      data-theme={THEME.defaultValue}
+      data-outlines={OUTLINES.defaultValue}
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >

@@ -5,10 +5,11 @@ import {
   HintRange,
   positionInRange,
 } from "@/libs/closenessColour";
+import { DIMMING, HINT_COLOURS } from "@/libs/displaySettings";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 import { Highlight } from "@/libs/guessResults";
 import { splitIntoLines } from "@/libs/tokenLines";
-import { useDisplaySetting } from "@/libs/useDisplaySetting";
+import { useStoredChoice } from "@/libs/useStoredChoice";
 import { Fragment } from "react";
 
 type HiddenTokensProps = {
@@ -93,8 +94,8 @@ function wordDisplay(word: WordState): WordDisplay {
 // close it is), then the word itself once revealed. Hovering an unrevealed word shows its
 // length.
 const Word = ({ word, highlight, hintRange }: WordProps) => {
-  const hintColours = useDisplaySetting("hintColours");
-  const dimming = useDisplaySetting("dimming");
+  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const [dimming] = useStoredChoice(DIMMING);
   const display = wordDisplay(word);
   const outline = highlight ? OUTLINES[highlight] : "";
 

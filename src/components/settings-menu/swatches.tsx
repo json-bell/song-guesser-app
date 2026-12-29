@@ -1,5 +1,5 @@
 import { closenessColour } from "@/libs/closenessColour";
-import { Dimming, DisplaySetting, HintColours } from "@/libs/displaySettings";
+import { Dimming, HintColours, Outlines } from "@/libs/displaySettings";
 
 // Swatches carry their own background, so they look the same on a selected (filled) button.
 const FRAME = "inline-flex border border-border rounded-[4px] overflow-hidden";
@@ -23,7 +23,7 @@ export const HintStrip = ({ hintColours, dimming }: HintStripProps) => (
   </span>
 );
 
-type OutlineSwatchProps = { outlines: DisplaySetting<"outlines"> };
+type OutlineSwatchProps = { outlines: Outlines };
 
 // data-outlines gives these squares that set's colours, whichever one the page is using.
 export const OutlineSwatch = ({ outlines }: OutlineSwatchProps) => (

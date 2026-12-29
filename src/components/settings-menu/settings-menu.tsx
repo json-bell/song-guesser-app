@@ -1,21 +1,26 @@
 "use client";
 
 import {
+  applyDisplayAttributes,
   Dimming,
-  DisplaySetting,
-  DisplaySettingName,
+  DIMMING,
+  HINT_COLOURS,
   HintColours,
-  setDisplaySetting,
+  Outlines,
+  OUTLINES,
+  Theme,
+  THEME,
 } from "@/libs/displaySettings";
-import { useDisplaySetting } from "@/libs/useDisplaySetting";
-import { useId, useRef } from "react";
+import { StoredChoice, subscribeToChoices } from "@/libs/storedChoice";
+import { useStoredChoice } from "@/libs/useStoredChoice";
+import { useEffect, useId, useRef } from "react";
 import CrossIcon from "../icons/cross-icon";
 import MenuIcon from "../icons/menu-icon";
 import RadioButtons, { RadioOption } from "../radio-buttons/radio-buttons";
 import SettingsSample from "./settings-sample";
 import { HintStrip, OutlineSwatch } from "./swatches";
 
-const THEME_OPTIONS: RadioOption<DisplaySetting<"theme">>[] = [
+const THEME_OPTIONS: RadioOption<Theme>[] = [
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
   { value: "system", label: "Match system" },
@@ -33,7 +38,7 @@ const DIMMING_LABELS: { value: Dimming; label: string }[] = [
   { value: "strong", label: "Strong" },
 ];
 
-const OUTLINE_OPTIONS: RadioOption<DisplaySetting<"outlines">>[] = [
+const OUTLINE_OPTIONS: RadioOption<Outlines>[] = [
   {
     value: "green-purple",
     label: "Green and purple",
@@ -57,27 +62,27 @@ const OUTLINE_OPTIONS: RadioOption<DisplaySetting<"outlines">>[] = [
   { value: "off", label: "Off" },
 ];
 
-type SettingProps<Name extends DisplaySettingName> = {
-  name: Name;
+type SettingProps<Value extends string> = {
+  choice: StoredChoice<Value>;
   legend: string;
-  options: RadioOption<DisplaySetting<Name>>[];
+  options: RadioOption<Value>[];
 };
 
 // Applies and saves as soon as it's chosen.
-const Setting = <Name extends DisplaySettingName>({
-  name,
+const Setting = <Value extends string>({
+  choice,
   legend,
   options,
-}: SettingProps<Name>) => {
-  const value = useDisplaySetting(name);
+}: SettingProps<Value>) => {
+  const [value, setValue] = useStoredChoice(choice);
   return (
     <fieldset>
       <legend>{legend}</legend>
       <RadioButtons
-        name={`setting-${name}`}
+        name={choice.key}
         options={options}
         value={value}
-        onChange={(option) => setDisplaySetting(name, option)}
+        onChange={setValue}
       />
     </fieldset>
   );
@@ -88,8 +93,11 @@ const Setting = <Name extends DisplaySettingName>({
 const SettingsMenu = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const hintColours = useDisplaySetting("hintColours");
-  const dimming = useDisplaySetting("dimming");
+  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const [dimming] = useStoredChoice(DIMMING);
+
+  // Theme and outlines live on <html>, outside React. The script in layout.tsx sets them on load.
+  useEffect(() => subscribeToChoices(applyDisplayAttributes), []);
 
   return (
     <>
@@ -131,9 +139,9 @@ const SettingsMenu = () => {
             </button>
           </div>
           <SettingsSample />
-          <Setting name="theme" legend="Theme:" options={THEME_OPTIONS} />
+          <Setting choice={THEME} legend="Theme:" options={THEME_OPTIONS} />
           <Setting
-            name="hintColours"
+            choice={HINT_COLOURS}
             legend="Hint colours, far to close:"
             options={HINT_COLOUR_LABELS.map((option) => ({
               ...option,
@@ -143,7 +151,7 @@ const SettingsMenu = () => {
             }))}
           />
           <Setting
-            name="dimming"
+            choice={DIMMING}
             legend="Dim far hints:"
             options={DIMMING_LABELS.map((option) => ({
               ...option,
@@ -153,7 +161,7 @@ const SettingsMenu = () => {
             }))}
           />
           <Setting
-            name="outlines"
+            choice={OUTLINES}
             legend="Outlines (revealed, hinted, already found):"
             options={OUTLINE_OPTIONS}
           />

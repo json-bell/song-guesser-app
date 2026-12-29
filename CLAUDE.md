@@ -20,8 +20,10 @@ closest guess and best similarity per word — **all game state lives here**; th
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds). API response types: `src/libs/gameTypes.ts`.
 - Every page has `site-header/` (app name + API status + `settings-menu/`: a `<dialog>` for the theme, hint
-  colours, dimming and outline colours). `src/libs/displaySettings.ts` saves those in the browser; read
-  them with `useDisplaySetting`. Inputs: `text-input/` (styled, controlled, sized) and
+  colours, dimming and outline colours; the options and defaults are in `src/libs/displaySettings.ts`).
+- Anything saved in the browser from a fixed set of values: declare it with `storedChoice(key, options,
+default)` and use `const [value, setValue] = useStoredChoice(CHOICE)`. An unknown value counts as the default.
+- Inputs: `text-input/` (styled, controlled, sized) and
   `number-slider/` (slider + number box, range-restricted). Colours are design tokens in `globals.css`; see
   `.claude/rules/components.md`.
 - `src/components/api-status/`: a pill in the header, and a bar under it when the API is slow or
