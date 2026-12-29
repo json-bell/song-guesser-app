@@ -41,5 +41,6 @@ paths:
 - Colours: semantic tokens only (`bg-bg`, `bg-surface`, `bg-surface-raised`, `border-border`,
   `text-muted`, `text-accent`, `bg-accent` + `text-accent-contrast`, `success` / `warning` /
   `danger`, and `mark-revealed` / `mark-hinted` / `mark-already-found` for what a guess did). No hex, no `[#…]`, no palette steps; Tailwind's default palette is switched off.
+  The `mark-*` colours come from the outline set chosen in settings (`data-outlines`).
   New roles get a semantic token with a light and a dark value (keep both dark blocks in
   `globals.css` identical), then `npm run check:contrast`.
