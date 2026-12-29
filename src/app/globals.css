@@ -3,9 +3,10 @@
 /*
  * Design tokens (ticket 007).
  *
- * Palette: five colours, each a 50–950 scale. Every colour shares one lightness per step;
- * a colour only sets its hue (-h) and chroma (-c). Chroma tapers at the light and dark
- * ends (--c-<step>) to stay close to the sRGB gamut.
+ * Palette: five colours, each a 50–950 scale, plus sage (a muted success, only the steps
+ * used). Every colour shares one lightness per step; a colour only sets its hue (-h) and
+ * chroma (-c). Chroma tapers at the light and dark ends (--c-<step>) to stay close to the
+ * sRGB gamut.
  *
  * Components never use the palette directly: only the semantic tokens below, exposed to
  * Tailwind as bg-surface, text-muted, border-border and so on.
@@ -46,6 +47,8 @@
   --warning-c: 0.15;
   --danger-h: 25;
   --danger-c: 0.17;
+  --sage-h: 150;
+  --sage-c: 0.08;
 
   --neutral-50: oklch(
     var(--l-50) calc(var(--neutral-c) * var(--c-50)) var(--neutral-h)
@@ -216,6 +219,13 @@
   --danger-950: oklch(
     var(--l-950) calc(var(--danger-c) * var(--c-950)) var(--danger-h)
   );
+
+  --sage-400: oklch(
+    var(--l-400) calc(var(--sage-c) * var(--c-400)) var(--sage-h)
+  );
+  --sage-700: oklch(
+    var(--l-700) calc(var(--sage-c) * var(--c-700)) var(--sage-h)
+  );
 }
 
 /*
@@ -237,6 +247,10 @@
   --success: var(--success-700);
   --warning: var(--warning-700);
   --danger: var(--danger-700);
+  /* What the shown guess did (027): outlines on words, and the counts that go with them. */
+  --mark-revealed: var(--success-700);
+  --mark-hinted: var(--accent-600);
+  --mark-already-found: var(--sage-700);
   /* Hint closeness (009): the emphasis scale runs far → near; the hue scale's lightness. */
   --hint-far: var(--neutral-600);
   --hint-near: var(--neutral-950);
@@ -256,6 +270,9 @@
   --success: var(--success-400);
   --warning: var(--warning-400);
   --danger: var(--danger-400);
+  --mark-revealed: var(--success-400);
+  --mark-hinted: var(--accent-400);
+  --mark-already-found: var(--sage-400);
   --hint-far: var(--neutral-500);
   --hint-near: var(--neutral-50);
   --hint-hue-lightness: 0.78;
@@ -275,6 +292,9 @@
     --success: var(--success-400);
     --warning: var(--warning-400);
     --danger: var(--danger-400);
+    --mark-revealed: var(--success-400);
+    --mark-hinted: var(--accent-400);
+    --mark-already-found: var(--sage-400);
     --hint-far: var(--neutral-500);
     --hint-near: var(--neutral-50);
     --hint-hue-lightness: 0.78;
@@ -295,6 +315,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-mark-revealed: var(--mark-revealed);
+  --color-mark-hinted: var(--mark-hinted);
+  --color-mark-already-found: var(--mark-already-found);
 }
 
 @layer base {

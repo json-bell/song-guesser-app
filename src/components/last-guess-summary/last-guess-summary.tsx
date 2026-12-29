@@ -1,15 +1,17 @@
-import { GuessSummary } from "@/libs/guessResults";
+import { GuessEffect } from "@/libs/guessResults";
+import GuessCounts from "../guess-counts/guess-counts";
 
 type LastGuessSummaryProps = {
-  summary: GuessSummary;
+  pieces: string[];
+  effect: GuessEffect;
 };
 
-// What the latest guess changed on the board.
-const LastGuessSummary = ({ summary }: LastGuessSummaryProps) => {
+// The guess whose words are outlined on the board: the latest, or a repeated one.
+const LastGuessSummary = ({ pieces, effect }: LastGuessSummaryProps) => {
   return (
     <span>
-      {summary.pieces.join(" ")}: {summary.revealedIds.length} revealed,{" "}
-      {summary.hintedIds.length} hinted
+      <span className="font-bold">{pieces.join(" ")}</span>:{" "}
+      <GuessCounts effect={effect} />
     </span>
   );
 };

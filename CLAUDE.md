@@ -14,7 +14,8 @@ closest guess and best similarity per word — **all game state lives here**; th
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,
   and the preset's name is worked out from them. Other components: `hidden-tokens/` (renders title or lyric tokens; each word as a blank / hinted guess /
   reveal),
-  `guess-input/` (with a slot after the button for `last-guess-summary/`), `loading/` (the one
+  `guess-input/` (with a slot after the button for `last-guess-summary/`), `past-guesses/` (both
+  show their counts with `guess-counts/`), `loading/` (the one
   loading indicator, for every loading state) and `win-banner/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds; swap the active
