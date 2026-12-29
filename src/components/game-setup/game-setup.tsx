@@ -1,25 +1,25 @@
 "use client";
 
-import apiClient from "@/libs/apiClient";
-import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
+import {
+  describeRandomSongFailure,
+  describeSongFailure,
+  toRequestFailure,
+} from "@/libs/apiErrors";
 import { getDifficultyName, PRESET_NAMES, PRESETS } from "@/libs/difficulty";
-import { gameUrl } from "@/libs/gameConfig";
-import { Difficulty, GameConfig, RandomSongResponse } from "@/libs/gameTypes";
+import { cleanSongIdInput, gameUrl, NewGameConfig } from "@/libs/gameConfig";
+import { Difficulty } from "@/libs/gameTypes";
+import { fetchRandomSongId, fetchSong } from "@/libs/songs";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import PadlockIcon from "../icons/padlock-icon";
 import Loading from "../loading/loading";
 import NumberSlider from "../number-slider/number-slider";
+import RadioButtons from "../radio-buttons/radio-buttons";
 import TextInput from "../text-input/text-input";
 
 type GameSetupProps = {
-  initialConfig: GameConfig;
+  initialConfig: NewGameConfig;
 };
-
-async function fetchRandomSongId(): Promise<number> {
-  const response = await apiClient.get<RandomSongResponse>("/songs/random");
-  return response.data.song_id;
-}
 
 const SLIDERS: { key: keyof Difficulty; label: string }[] = [
   { key: "threshold", label: "Lyrics: hint when ≥" },
@@ -28,101 +28,121 @@ const SLIDERS: { key: keyof Difficulty; label: string }[] = [
   { key: "title_reveal_threshold", label: "Title: reveal when ≥" },
 ];
 
-const DIFFICULTY_OPTIONS = [...PRESET_NAMES, "Custom"] as const;
+type SongChoice = "random" | "id";
+
+const SONG_OPTIONS: { value: SongChoice; label: string }[] = [
+  { value: "random", label: "Random" },
+  { value: "id", label: "Choose ID" },
+];
+
+const DIFFICULTY_OPTIONS = ([...PRESET_NAMES, "Custom"] as const).map(
+  (name) => ({ value: name, label: name }),
+);
 
 // Everything chosen here is locked in for the whole game once it starts.
 const GameSetup = ({ initialConfig }: GameSetupProps) => {
   const router = useRouter();
-  const [songIdInput, setSongIdInput] = useState(`${initialConfig.songId}`);
+  const songErrorId = useId();
+  const [songChoice, setSongChoice] = useState<SongChoice>(
+    initialConfig.songId === null ? "random" : "id",
+  );
+  const [songIdInput, setSongIdInput] = useState(
+    `${initialConfig.songId ?? ""}`,
+  );
+  const [songError, setSongError] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+
   const [difficulty, setDifficulty] = useState(initialConfig.difficulty);
   // Only decides whether the sliders are unlocked. It can't be worked out from the
   // thresholds: Custom starts on the last preset's values, and may pass through another's.
   const [isCustom, setIsCustom] = useState(
     getDifficultyName(initialConfig.difficulty) === "Custom",
   );
-  const selectedOption = isCustom ? "Custom" : getDifficultyName(difficulty);
-  const [isPickingSong, setIsPickingSong] = useState(false);
-  const [randomError, setRandomError] = useState<string | null>(null);
+  const selectedDifficulty = isCustom
+    ? "Custom"
+    : getDifficultyName(difficulty);
 
-  async function pickRandomSong() {
-    setIsPickingSong(true);
-    setRandomError(null);
+  // The song is settled before leaving the form, so a problem shows here, next to the choice.
+  async function startGame() {
+    if (songChoice === "id" && songIdInput === "") {
+      setSongError("Enter a song ID.");
+      return;
+    }
+
+    const chosenId = songChoice === "id" ? Number(songIdInput) : null;
+    setSongError(null);
+    setIsStarting(true);
     try {
-      setSongIdInput(`${await fetchRandomSongId()}`);
+      const songId = chosenId ?? (await fetchRandomSongId());
+      if (chosenId !== null) await fetchSong(chosenId);
+      // Stays "starting" until the game page replaces the form.
+      router.push(gameUrl({ songId, difficulty }));
     } catch (reason) {
-      setRandomError(
-        describeFailedPiece("random song", toRequestFailure(reason)),
+      const failure = toRequestFailure(reason);
+      setSongError(
+        chosenId === null
+          ? describeRandomSongFailure(failure)
+          : describeSongFailure(chosenId, failure),
       );
-    } finally {
-      setIsPickingSong(false);
+      setIsStarting(false);
     }
   }
-
-  const requestedId = Number(songIdInput);
-  const songIdIsValid = Number.isInteger(requestedId) && requestedId > 0;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (songIdIsValid)
-          router.push(gameUrl({ songId: requestedId, difficulty }));
+        // The disabled button also stops Enter, but not a second click before it renders.
+        if (!isStarting) startGame();
       }}
       className="flex flex-col gap-2"
     >
       <fieldset>
-        <legend>Song Id:</legend>
-        <TextInput
-          size="sm"
-          inputMode="numeric"
-          aria-label="Song ID"
-          value={songIdInput}
-          onChange={setSongIdInput}
+        <legend>Song:</legend>
+        <RadioButtons
+          name="song"
+          options={SONG_OPTIONS}
+          value={songChoice}
+          onChange={(choice) => {
+            setSongChoice(choice);
+            setSongError(null);
+          }}
         />
-        <button
-          type="button"
-          onClick={pickRandomSong}
-          disabled={isPickingSong}
-          className="border-2 border-border bg-surface rounded-[8px] px-2 ml-2 cursor-pointer disabled:opacity-50"
-        >
-          Random
-        </button>
-        {isPickingSong && <Loading label="Picking a song" className="ml-2" />}
-        {randomError && <p className="text-danger">{randomError}</p>}
+        {songChoice === "id" && (
+          <label className="flex gap-2 items-center">
+            Song ID
+            <TextInput
+              size="sm"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-invalid={songError !== null}
+              aria-describedby={songError ? songErrorId : undefined}
+              value={songIdInput}
+              onChange={(text) => {
+                setSongIdInput(cleanSongIdInput(text));
+                setSongError(null);
+              }}
+            />
+          </label>
+        )}
+        {songError && (
+          <p id={songErrorId} role="alert" className="text-danger mt-1">
+            {songError}
+          </p>
+        )}
       </fieldset>
       <fieldset>
         <legend>Difficulty:</legend>
-        <div className="flex flex-wrap gap-2 my-2">
-          {/* Real radios, hidden visually but not from the keyboard or screen readers. The
-              label is the button. Forced colours drop backgrounds, so those need their own. */}
-          {DIFFICULTY_OPTIONS.map((option) => (
-            <label
-              key={option}
-              className={
-                "relative border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer " +
-                "hover:bg-surface-raised " +
-                "has-checked:bg-accent has-checked:border-accent has-checked:text-accent-contrast " +
-                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent " +
-                "forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:bg-[Highlight] " +
-                "forced-colors:has-checked:text-[HighlightText]"
-              }
-            >
-              <input
-                type="radio"
-                name="difficulty"
-                value={option}
-                checked={selectedOption === option}
-                onChange={() => {
-                  setIsCustom(option === "Custom");
-                  // Custom keeps the current values, as a starting point to adjust.
-                  if (option !== "Custom") setDifficulty(PRESETS[option]);
-                }}
-                className="sr-only"
-              />
-              {option}
-            </label>
-          ))}
-        </div>
+        <RadioButtons
+          name="difficulty"
+          options={DIFFICULTY_OPTIONS}
+          value={selectedDifficulty}
+          onChange={(option) => {
+            setIsCustom(option === "Custom");
+            // Custom keeps the current values, as a starting point to adjust.
+            if (option !== "Custom") setDifficulty(PRESETS[option]);
+          }}
+        />
         {/* Disabling the fieldset disables every input in it. */}
         <fieldset
           disabled={!isCustom}
@@ -155,10 +175,10 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       </fieldset>
       <button
         type="submit"
-        disabled={!songIdIsValid}
-        className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer disabled:opacity-50"
+        disabled={isStarting}
+        className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer disabled:cursor-default"
       >
-        Start game
+        {isStarting ? <Loading label="Starting" /> : "Start game"}
       </button>
     </form>
   );

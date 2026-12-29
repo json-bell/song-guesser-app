@@ -1,5 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { describeFailedPiece } from "./apiErrors";
+import {
+  describeFailedPiece,
+  describeRandomSongFailure,
+  describeSongFailure,
+} from "./apiErrors";
+
+describe("describeSongFailure", () => {
+  it("says when the song doesn't exist", () => {
+    expect(
+      describeSongFailure(999, {
+        status: 404,
+        body: {
+          detail: "Song with ID 999 not found.",
+          code: "song_not_found",
+        },
+      }),
+    ).toBe("There's no song 999.");
+  });
+
+  it("doesn't blame the ID for anything else", () => {
+    expect(describeSongFailure(7, {})).toBe(
+      "Couldn't load song 7 (no response).",
+    );
+    expect(
+      describeSongFailure(7, { status: 500, body: { code: "internal_error" } }),
+    ).toBe("Couldn't load song 7 (internal_error, 500).");
+  });
+});
+
+describe("describeRandomSongFailure", () => {
+  it("shows the cause", () => {
+    expect(
+      describeRandomSongFailure({ status: 404, body: { code: "no_songs" } }),
+    ).toBe("Couldn't pick a random song (no_songs, 404).");
+  });
+});
 
 describe("describeFailedPiece", () => {
   it("shows the API's message for a 4xx", () => {
