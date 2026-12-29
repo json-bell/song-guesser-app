@@ -246,7 +246,7 @@
   --hint-far: var(--neutral-600);
   --hint-near: var(--neutral-950);
   --hint-red: oklch(0.55 0.16 25);
-  --hint-green: oklch(0.4 0.12 150);
+  --hint-green: oklch(0.475 0.16 145);
   --hint-orange: oklch(0.55 0.14 50);
   --hint-purple: oklch(0.38 0.19 295);
   /* Behind an open dialog. */
