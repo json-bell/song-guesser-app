@@ -39,6 +39,7 @@ import Loading from "../loading/loading";
 import LastGuessSummary from "../last-guess-summary/last-guess-summary";
 import PastGuesses from "../past-guesses/past-guesses";
 import WinBanner from "../win-banner/win-banner";
+import WinModal from "../win-modal/win-modal";
 
 function getBlankWords(layout: GameStartResponse): Record<number, WordState> {
   // Title and lyric token ids never collide, so both share one state map.
@@ -221,8 +222,9 @@ const GameArea = ({ config }: GameAreaProps) => {
     songLayout.title_tokens,
     songLayout.tokens,
     words,
-    responses.length,
+    responses,
   );
+  const { guessesToWin } = stats;
 
   const shownEffect = getGuessEffect(
     words,
@@ -233,7 +235,16 @@ const GameArea = ({ config }: GameAreaProps) => {
   return (
     <div>
       {gameHeader}
-      {stats.hasWon && <WinBanner stats={stats} />}
+      {guessesToWin !== null && (
+        <>
+          <WinBanner guessesToWin={guessesToWin} stats={stats} />
+          <WinModal
+            guessesToWin={guessesToWin}
+            stats={stats}
+            newGameHref={newGameUrl(config.difficulty)}
+          />
+        </>
+      )}
       <GuessInput
         isDisabled={guessesInFlight > 0}
         className="sticky top-0 z-10 my-2 border-2 border-border bg-surface p-[8px] rounded-[8px]"

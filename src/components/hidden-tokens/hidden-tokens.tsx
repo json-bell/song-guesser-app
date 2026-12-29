@@ -61,7 +61,7 @@ const HiddenTokens = ({
 
 type WordProps = {
   word: WordState;
-  highlight: Highlight | undefined;
+  highlight?: Highlight;
   hintRange: HintRange;
 };
 
@@ -93,7 +93,7 @@ function wordDisplay(word: WordState): WordDisplay {
 // One lyric or title word: blanks until guessed, then the closest guess (coloured by how
 // close it is), then the word itself once revealed. Hovering an unrevealed word shows its
 // length.
-const Word = ({ word, highlight, hintRange }: WordProps) => {
+export const Word = ({ word, highlight, hintRange }: WordProps) => {
   const [hintColours] = useStoredChoice(HINT_COLOURS);
   const [dimming] = useStoredChoice(DIMMING);
   const display = wordDisplay(word);
