@@ -22,9 +22,9 @@ const THEME_OPTIONS: RadioOption<DisplaySetting<"theme">>[] = [
 ];
 
 const HINT_COLOUR_LABELS: { value: HintColours; label: string }[] = [
-  { value: "red-blue", label: "Red to blue" },
+  { value: "red-green", label: "Red to green" },
+  { value: "orange-blue", label: "Orange to blue" },
   { value: "grey", label: "Grey" },
-  { value: "yellow-purple", label: "Yellow to purple" },
 ];
 
 const DIMMING_LABELS: { value: Dimming; label: string }[] = [

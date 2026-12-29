@@ -241,13 +241,14 @@
   --mark-lightness: var(--l-700);
   --mark-lightness-hinted: var(--l-600);
   --mark-lightness-yellow: 0.53;
-  /* Hint closeness (009): the grey scale runs far → near; the red to blue scale's
-     lightness; the ends of the yellow to purple scale. */
+  /* The ends of each hint scale (009), farthest then closest. The closest always stands out
+     more from the word's box, so the order shows without telling the hues apart. */
   --hint-far: var(--neutral-600);
   --hint-near: var(--neutral-950);
-  --hint-hue-lightness: 0.5;
-  --hint-yellow: oklch(0.53 0.11 85);
-  --hint-purple: oklch(0.4 0.18 300);
+  --hint-red: oklch(0.55 0.16 25);
+  --hint-green: oklch(0.4 0.12 150);
+  --hint-orange: oklch(0.55 0.13 50);
+  --hint-blue: oklch(0.4 0.15 260);
   /* Behind an open dialog. */
   --scrim: oklch(0 0 0 / 0.5);
 }
@@ -270,9 +271,10 @@
   --mark-lightness-yellow: 0.84;
   --hint-far: var(--neutral-500);
   --hint-near: var(--neutral-50);
-  --hint-hue-lightness: 0.78;
-  --hint-yellow: oklch(0.85 0.15 95);
-  --hint-purple: oklch(0.68 0.17 300);
+  --hint-red: oklch(0.7 0.15 25);
+  --hint-green: oklch(0.85 0.17 150);
+  --hint-orange: oklch(0.7 0.14 50);
+  --hint-blue: oklch(0.82 0.1 240);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -294,9 +296,10 @@
     --mark-lightness-yellow: 0.84;
     --hint-far: var(--neutral-500);
     --hint-near: var(--neutral-50);
-    --hint-hue-lightness: 0.78;
-    --hint-yellow: oklch(0.85 0.15 95);
-    --hint-purple: oklch(0.68 0.17 300);
+    --hint-red: oklch(0.7 0.15 25);
+    --hint-green: oklch(0.85 0.17 150);
+    --hint-orange: oklch(0.7 0.14 50);
+    --hint-blue: oklch(0.82 0.1 240);
   }
 }
 

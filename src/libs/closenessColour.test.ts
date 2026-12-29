@@ -22,14 +22,18 @@ describe("positionInRange", () => {
 });
 
 describe("closenessColour", () => {
-  it("runs from red to blue by default", () => {
-    expect(closenessColour(0, "red-blue", "off")).toContain("0.15 25)");
-    expect(closenessColour(1, "red-blue", "off")).toContain("0.15 250)");
+  it("blends from the farthest colour to the closest", () => {
+    expect(closenessColour(0.25, "red-green", "off")).toBe(
+      "color-mix(in oklch, var(--hint-green) 25%, var(--hint-red))",
+    );
+    expect(closenessColour(1, "orange-blue", "off")).toBe(
+      "color-mix(in oklab, var(--hint-blue) 100%, var(--hint-orange))",
+    );
   });
 
   it("fades far hints most, and leaves the closest at full strength", () => {
     const fadeOf = (position: number) =>
-      closenessColour(position, "red-blue", "strong").match(
+      closenessColour(position, "red-green", "strong").match(
         / (\d+%), transparent/,
       )?.[1];
     expect(fadeOf(0)).toBe("50%");

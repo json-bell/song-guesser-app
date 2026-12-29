@@ -9,7 +9,7 @@ describe("parseDisplaySetting", () => {
 
   it.each([null, "", "neon"])("uses the default for %j", (stored) => {
     expect(parseDisplaySetting("theme", stored)).toBe("system");
-    expect(parseDisplaySetting("hintColours", stored)).toBe("red-blue");
+    expect(parseDisplaySetting("hintColours", stored)).toBe("red-green");
     expect(parseDisplaySetting("dimming", stored)).toBe("off");
     expect(parseDisplaySetting("outlines", stored)).toBe("green-purple");
   });

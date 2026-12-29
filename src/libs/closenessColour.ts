@@ -1,20 +1,25 @@
 import { Dimming, HintColours } from "./displaySettings";
 
 // Hint closeness (ticket 009): a hinted word's text colour from its best similarity.
-// A scale maps a position (0 farthest, 1 closest) to a CSS colour. Scales use theme tokens, so
-// they work in light and dark.
-type ClosenessScale = (position: number) => string;
-
-const SCALES: Record<HintColours, ClosenessScale> = {
-  // Red → amber → green → blue as the guess gets closer.
-  "red-blue": (position) =>
-    `oklch(var(--hint-hue-lightness) 0.15 ${(25 + position * 225).toFixed(0)})`,
-  // Far hints fade towards the background, close ones stand out.
-  grey: (position) =>
-    `color-mix(in oklch, var(--hint-near) ${toPercent(position)}, var(--hint-far))`,
-  // Told apart by people with red-green colour blindness.
-  "yellow-purple": (position) =>
-    `color-mix(in oklab, var(--hint-purple) ${toPercent(position)}, var(--hint-yellow))`,
+// Each scale blends two theme tokens, so it works in light and dark. "oklch" blends through the
+// hues between them, "oklab" goes straight across.
+const SCALES: Record<
+  HintColours,
+  { farthest: string; closest: string; blend: "oklch" | "oklab" }
+> = {
+  // Through amber: straight across turns brown.
+  "red-green": {
+    farthest: "--hint-red",
+    closest: "--hint-green",
+    blend: "oklch",
+  },
+  // Clear with red-green colour blindness. By hue it would pass through green.
+  "orange-blue": {
+    farthest: "--hint-orange",
+    closest: "--hint-blue",
+    blend: "oklab",
+  },
+  grey: { farthest: "--hint-far", closest: "--hint-near", blend: "oklch" },
 };
 
 // The farthest hints' opacity. It rises to 1 for the closest.
@@ -47,14 +52,16 @@ export function positionInRange(
   return clampToUnit((similarity - hintAt) / span);
 }
 
+/** `position` is 0 for the farthest hints and 1 for the closest. */
 export function closenessColour(
   position: number,
   hintColours: HintColours,
   dimming: Dimming,
 ): string {
-  const colour = SCALES[hintColours](position);
-  const farthest = FARTHEST_OPACITY[dimming];
-  const opacity = farthest + (1 - farthest) * position;
+  const { farthest, closest, blend } = SCALES[hintColours];
+  const colour = `color-mix(in ${blend}, var(${closest}) ${toPercent(position)}, var(${farthest}))`;
+  const farthestOpacity = FARTHEST_OPACITY[dimming];
+  const opacity = farthestOpacity + (1 - farthestOpacity) * position;
   return opacity === 1
     ? colour
     : `color-mix(in oklab, ${colour} ${toPercent(opacity)}, transparent)`;

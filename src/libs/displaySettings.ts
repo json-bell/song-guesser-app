@@ -2,7 +2,7 @@
 // is its default.
 export const DISPLAY_SETTINGS = {
   theme: ["system", "light", "dark"],
-  hintColours: ["red-blue", "grey", "yellow-purple"],
+  hintColours: ["red-green", "orange-blue", "grey"],
   dimming: ["off", "weak", "strong"],
   outlines: [
     "green-purple",

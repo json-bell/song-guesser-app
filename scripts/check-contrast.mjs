@@ -20,8 +20,10 @@ const FLOORS = [
   ...["border", "accent", "success", "warning", "danger"].flatMap((fg) =>
     ["bg", "surface"].map((bg) => [fg, bg, 3]),
   ),
-  ["hint-yellow", "surface-raised", 3],
-  ["hint-purple", "surface-raised", 3],
+  ["hint-red", "surface-raised", 3],
+  ["hint-green", "surface-raised", 4.5],
+  ["hint-orange", "surface-raised", 3],
+  ["hint-blue", "surface-raised", 4.5],
 ];
 
 // Outlines around words on the page or in their boxes, and text in the surface panels.
