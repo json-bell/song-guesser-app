@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { positionInRange } from "./closenessColour";
+import { closenessColour, positionInRange } from "./closenessColour";
 
 const defaults = { hintAt: 0.4, revealAt: 0.8 };
 
@@ -18,5 +18,22 @@ describe("positionInRange", () => {
   it("treats an empty or inverted range as the top of the scale", () => {
     expect(positionInRange(0.5, { hintAt: 0.6, revealAt: 0.6 })).toBe(1);
     expect(positionInRange(0.5, { hintAt: 0.7, revealAt: 0.5 })).toBe(1);
+  });
+});
+
+describe("closenessColour", () => {
+  it("runs from red to blue by default", () => {
+    expect(closenessColour(0, "red-blue", "off")).toContain("0.15 25)");
+    expect(closenessColour(1, "red-blue", "off")).toContain("0.15 250)");
+  });
+
+  it("fades far hints most, and leaves the closest at full strength", () => {
+    const fadeOf = (position: number) =>
+      closenessColour(position, "red-blue", "strong").match(
+        / (\d+%), transparent/,
+      )?.[1];
+    expect(fadeOf(0)).toBe("50%");
+    expect(fadeOf(0.5)).toBe("75%");
+    expect(fadeOf(1)).toBeUndefined();
   });
 });

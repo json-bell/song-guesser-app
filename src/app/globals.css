@@ -3,9 +3,8 @@
 /*
  * Design tokens (ticket 007).
  *
- * Palette: five colours, each a 50–950 scale, plus sage (a muted success, only the steps
- * used). Every colour shares one lightness per step; a colour only sets its hue (-h) and
- * chroma (-c). Chroma tapers at the light and dark ends (--c-<step>) to stay close to the
+ * Palette: five colours, each a 50–950 scale. Every colour shares one lightness per step; a
+ * colour only sets its hue (-h) and chroma (-c). Chroma tapers at the light and dark ends (--c-<step>) to stay close to the
  * sRGB gamut.
  *
  * Components never use the palette directly: only the semantic tokens below, exposed to
@@ -47,8 +46,6 @@
   --warning-c: 0.15;
   --danger-h: 25;
   --danger-c: 0.17;
-  --sage-h: 150;
-  --sage-c: 0.08;
 
   --neutral-50: oklch(
     var(--l-50) calc(var(--neutral-c) * var(--c-50)) var(--neutral-h)
@@ -219,13 +216,6 @@
   --danger-950: oklch(
     var(--l-950) calc(var(--danger-c) * var(--c-950)) var(--danger-h)
   );
-
-  --sage-400: oklch(
-    var(--l-400) calc(var(--sage-c) * var(--c-400)) var(--sage-h)
-  );
-  --sage-700: oklch(
-    var(--l-700) calc(var(--sage-c) * var(--c-700)) var(--sage-h)
-  );
 }
 
 /*
@@ -247,14 +237,19 @@
   --success: var(--success-700);
   --warning: var(--warning-700);
   --danger: var(--danger-700);
-  /* What the shown guess did (027): outlines on words, and the counts that go with them. */
-  --mark-revealed: var(--success-700);
-  --mark-hinted: var(--accent-600);
-  --mark-already-found: var(--sage-700);
-  /* Hint closeness (009): the emphasis scale runs far → near; the hue scale's lightness. */
+  /* Lightness of the outline colours below, which add the hue. */
+  --mark-lightness: var(--l-700);
+  --mark-lightness-hinted: var(--l-600);
+  --mark-lightness-yellow: 0.53;
+  /* Hint closeness (009): the grey scale runs far → near; the red to blue scale's
+     lightness; the ends of the yellow to purple scale. */
   --hint-far: var(--neutral-600);
   --hint-near: var(--neutral-950);
   --hint-hue-lightness: 0.5;
+  --hint-yellow: oklch(0.53 0.11 85);
+  --hint-purple: oklch(0.4 0.18 300);
+  /* Behind an open dialog. */
+  --scrim: oklch(0 0 0 / 0.5);
 }
 
 :root[data-theme="dark"] {
@@ -270,12 +265,14 @@
   --success: var(--success-400);
   --warning: var(--warning-400);
   --danger: var(--danger-400);
-  --mark-revealed: var(--success-400);
-  --mark-hinted: var(--accent-400);
-  --mark-already-found: var(--sage-400);
+  --mark-lightness: var(--l-400);
+  --mark-lightness-hinted: var(--l-400);
+  --mark-lightness-yellow: 0.84;
   --hint-far: var(--neutral-500);
   --hint-near: var(--neutral-50);
   --hint-hue-lightness: 0.78;
+  --hint-yellow: oklch(0.85 0.15 95);
+  --hint-purple: oklch(0.68 0.17 300);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -292,13 +289,66 @@
     --success: var(--success-400);
     --warning: var(--warning-400);
     --danger: var(--danger-400);
-    --mark-revealed: var(--success-400);
-    --mark-hinted: var(--accent-400);
-    --mark-already-found: var(--sage-400);
+    --mark-lightness: var(--l-400);
+    --mark-lightness-hinted: var(--l-400);
+    --mark-lightness-yellow: 0.84;
     --hint-far: var(--neutral-500);
     --hint-near: var(--neutral-50);
     --hint-hue-lightness: 0.78;
+    --hint-yellow: oklch(0.85 0.15 95);
+    --hint-purple: oklch(0.68 0.17 300);
   }
+}
+
+/*
+ * What the shown guess did (027): outlines on words, and the counts that go with them. The
+ * settings menu (029) picks a set of hues and chromas, and the theme gives their lightness.
+ * Set by data-outlines on <html>, or on any element to show one set's colours there.
+ */
+:root,
+[data-outlines] {
+  --mark-revealed: oklch(var(--mark-lightness) var(--mark-revealed-hue));
+  --mark-hinted: oklch(var(--mark-hinted-lightness) var(--mark-hinted-hue));
+  --mark-already-found: oklch(
+    var(--mark-lightness) var(--mark-already-found-hue)
+  );
+  --mark-outline-width: 1px;
+  --mark-hinted-lightness: var(--mark-lightness-hinted);
+}
+
+/* Each is chroma then hue. Already found is a muted revealed. */
+:root,
+[data-outlines="green-purple"] {
+  --mark-revealed-hue: 0.13 150;
+  --mark-hinted-hue: 0.15 290;
+  --mark-already-found-hue: 0.075 150;
+}
+
+[data-outlines="blue-orange"] {
+  --mark-revealed-hue: 0.14 255;
+  --mark-hinted-hue: 0.13 50;
+  --mark-already-found-hue: 0.06 255;
+}
+
+[data-outlines="purple-yellow"] {
+  --mark-revealed-hue: 0.16 295;
+  --mark-hinted-hue: 0.11 90;
+  --mark-already-found-hue: 0.06 295;
+  --mark-hinted-lightness: var(--mark-lightness-yellow);
+}
+
+[data-outlines="teal-pink"] {
+  --mark-revealed-hue: 0.08 195;
+  --mark-hinted-hue: 0.17 350;
+  --mark-already-found-hue: 0.035 195;
+}
+
+/* No outlines, and grey counts. */
+[data-outlines="off"] {
+  --mark-revealed: var(--text-muted);
+  --mark-hinted: var(--text-muted);
+  --mark-already-found: var(--text-muted);
+  --mark-outline-width: 0px;
 }
 
 /* Only semantic colours exist as utilities: Tailwind's default palette is switched off. */
@@ -315,6 +365,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
   --color-mark-revealed: var(--mark-revealed);
   --color-mark-hinted: var(--mark-hinted);
   --color-mark-already-found: var(--mark-already-found);

@@ -20,13 +20,20 @@ const FLOORS = [
   ...["border", "accent", "success", "warning", "danger"].flatMap((fg) =>
     ["bg", "surface"].map((bg) => [fg, bg, 3]),
   ),
-  // Outlines around words on the page or in their boxes, and text in the surface panels.
-  ...["mark-revealed", "mark-hinted", "mark-already-found"].flatMap((fg) => [
-    [fg, "bg", 3],
-    [fg, "surface-raised", 3],
-    [fg, "surface", 4.5],
-  ]),
+  ["hint-yellow", "surface-raised", 3],
+  ["hint-purple", "surface-raised", 3],
 ];
+
+// Outlines around words on the page or in their boxes, and text in the surface panels.
+const MARKS = ["revealed", "hinted", "already-found"];
+const MARK_FLOORS = [
+  ["bg", 3],
+  ["surface-raised", 3],
+  ["surface", 4.5],
+];
+const OUTLINE_SETS = [...css.matchAll(/\[data-outlines="([a-z-]+)"\] \{/g)]
+  .map(([, name]) => name)
+  .filter((name) => name !== "off");
 
 function numberVar(name) {
   const match = css.match(new RegExp(`--${name}:\\s*([0-9.]+);`));
@@ -49,11 +56,47 @@ function semanticTokens(selector) {
   const start = css.indexOf(`${selector} {\n  color-scheme:`);
   if (start === -1) throw new Error(`no semantic block for ${selector}`);
   const block = css.slice(start, css.indexOf("}", start));
-  return Object.fromEntries(
-    [...block.matchAll(/--([a-z-]+):\s*var\(--([a-z]+-\d+)\);/g)].map(
-      ([, token, paletteName]) => [token, paletteColour(paletteName)],
-    ),
+  const literals = block.matchAll(
+    /--([a-z-]+):\s*oklch\(([0-9.]+) ([0-9.]+) ([0-9.]+)\);/g,
   );
+  return {
+    ...Object.fromEntries(
+      [...block.matchAll(/--([a-z-]+):\s*var\(--([a-z]+-\d+)\);/g)]
+        .filter(([, , paletteName]) => !paletteName.startsWith("l-"))
+        .map(([, token, paletteName]) => [token, paletteColour(paletteName)]),
+    ),
+    ...Object.fromEntries(
+      [...literals].map(([, token, lightness, chroma, hue]) => [
+        token,
+        { lightness: +lightness, chroma: +chroma, hue: +hue },
+      ]),
+    ),
+    // Outline colours: the theme's lightness with each set's chroma and hue.
+    ...Object.fromEntries(
+      OUTLINE_SETS.flatMap((set) =>
+        MARKS.map((mark) => [`${set} ${mark}`, markColour(block, set, mark)]),
+      ),
+    ),
+  };
+}
+
+function markColour(themeBlock, set, mark) {
+  const start = css.indexOf(`[data-outlines="${set}"] {`);
+  const setBlock = css.slice(start, css.indexOf("}", start));
+  const [, chroma, hue] = setBlock.match(
+    new RegExp(`--mark-${mark}-hue: ([0-9.]+) ([0-9.]+);`),
+  );
+  const isYellow = setBlock.includes("var(--mark-lightness-yellow)");
+  const suffix = mark !== "hinted" ? "" : isYellow ? "-yellow" : "-hinted";
+  const [, value] = themeBlock.match(
+    new RegExp(`--mark-lightness${suffix}:\\s*([^;]+);`),
+  );
+  const step = value.match(/var\(--(l-\d+)\)/);
+  return {
+    lightness: step ? numberVar(step[1]) : Number(value),
+    chroma: Number(chroma),
+    hue: Number(hue),
+  };
 }
 
 // OKLCH → linear sRGB (clipped to the gamut) → WCAG relative luminance.
@@ -108,7 +151,12 @@ for (const [theme, selector] of [
 ]) {
   const tokens = semanticTokens(selector);
   console.log(`\n${theme}`);
-  for (const [fg, bg, floor] of FLOORS) {
+  const markFloors = OUTLINE_SETS.flatMap((set) =>
+    MARKS.flatMap((mark) =>
+      MARK_FLOORS.map(([bg, floor]) => [`${set} ${mark}`, bg, floor]),
+    ),
+  );
+  for (const [fg, bg, floor] of [...FLOORS, ...markFloors]) {
     const ratio = contrast(tokens[fg], tokens[bg]);
     const ok = ratio >= floor;
     if (!ok) failures++;

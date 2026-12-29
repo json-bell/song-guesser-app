@@ -1,7 +1,14 @@
-import { closenessColour, HintRange } from "@/libs/closenessColour";
+"use client";
+
+import {
+  closenessColour,
+  HintRange,
+  positionInRange,
+} from "@/libs/closenessColour";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 import { Highlight } from "@/libs/guessResults";
 import { splitIntoLines } from "@/libs/tokenLines";
+import { useDisplaySetting } from "@/libs/useDisplaySetting";
 import { Fragment } from "react";
 
 type HiddenTokensProps = {
@@ -58,14 +65,14 @@ type WordProps = {
 };
 
 // Outlines take no space, so text never moves. Each differs by more than its colour, and
-// gives way to the browser's focus ring.
+// gives way to the browser's focus ring. The settings can turn them off (a width of 0).
 const OUTLINES: Record<Highlight, string> = {
   revealed:
-    "not-focus-visible:outline-1 not-focus-visible:outline-mark-revealed",
+    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-mark-revealed",
   hinted:
-    "not-focus-visible:outline-1 not-focus-visible:outline-dashed not-focus-visible:outline-mark-hinted",
+    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-dashed not-focus-visible:outline-mark-hinted",
   alreadyFound:
-    "not-focus-visible:outline-1 not-focus-visible:outline-dotted not-focus-visible:outline-mark-already-found",
+    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-dotted not-focus-visible:outline-mark-already-found",
 };
 
 // Shorter than a row of text, so boxes and their outlines don't touch the rows around them.
@@ -86,6 +93,8 @@ function wordDisplay(word: WordState): WordDisplay {
 // close it is), then the word itself once revealed. Hovering an unrevealed word shows its
 // length.
 const Word = ({ word, highlight, hintRange }: WordProps) => {
+  const hintColours = useDisplaySetting("hintColours");
+  const dimming = useDisplaySetting("dimming");
   const display = wordDisplay(word);
   const outline = highlight ? OUTLINES[highlight] : "";
 
@@ -114,7 +123,13 @@ const Word = ({ word, highlight, hintRange }: WordProps) => {
       {display === "hinted" && (
         <span
           className={CELL}
-          style={{ color: closenessColour(word.similarity, hintRange) }}
+          style={{
+            color: closenessColour(
+              positionInRange(word.similarity, hintRange),
+              hintColours,
+              dimming,
+            ),
+          }}
         >
           {word.closestGuess}
         </span>
