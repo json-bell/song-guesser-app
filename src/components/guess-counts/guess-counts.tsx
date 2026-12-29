@@ -4,7 +4,7 @@ type GuessCountsProps = {
   effect: GuessEffect;
 };
 
-// "3 revealed, 2 hinted", in the colours of the outlines on the words they count.
+// "3 reveals, 1 hint", in the colours of the outlines on the words they count.
 const GuessCounts = ({ effect }: GuessCountsProps) => {
   const revealed = effect.revealedIds.length;
   const hinted = effect.hintedIds.length;
@@ -13,11 +13,11 @@ const GuessCounts = ({ effect }: GuessCountsProps) => {
   return (
     <span className="text-muted">
       <span className={revealed > 0 ? "text-mark-revealed font-bold" : ""}>
-        {revealed} revealed
+        {revealed} {revealed === 1 ? "reveal" : "reveals"}
       </span>
       ,{" "}
       <span className={hinted > 0 ? "text-mark-hinted font-bold" : ""}>
-        {hinted} hinted
+        {hinted} {hinted === 1 ? "hint" : "hints"}
       </span>
       {alreadyFound > 0 && (
         <>
