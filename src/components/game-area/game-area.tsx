@@ -1,7 +1,11 @@
 "use client";
 
 import apiClient from "@/libs/apiClient";
-import { describeFailedPiece, toRequestFailure } from "@/libs/apiErrors";
+import {
+  describeFailedPiece,
+  describeSongFailure,
+  toRequestFailure,
+} from "@/libs/apiErrors";
 import { describeDifficulty } from "@/libs/difficulty";
 import { parseGuess } from "@/libs/guess";
 import {
@@ -18,6 +22,7 @@ import {
   LayoutToken,
   WordState,
 } from "@/libs/gameTypes";
+import { fetchSong } from "@/libs/songs";
 import Link from "next/link";
 import {
   Dispatch,
@@ -34,13 +39,6 @@ import Loading from "../loading/loading";
 import LastGuessSummary from "../last-guess-summary/last-guess-summary";
 import PastGuesses from "../past-guesses/past-guesses";
 import WinBanner from "../win-banner/win-banner";
-
-async function fetchSong(songId: number): Promise<GameStartResponse> {
-  const response = await apiClient.get<GameStartResponse>(
-    `/game/start/${songId}`,
-  );
-  return response.data;
-}
 
 function getBlankWords(layout: GameStartResponse): Record<number, WordState> {
   // Title and lyric token ids never collide, so both share one state map.
@@ -180,8 +178,9 @@ const GameArea = ({ config }: GameAreaProps) => {
         if (isStale) return;
 
         setSongLayout(initialLayout);
-      } catch {
-        if (!isStale) setLoadError(`Couldn't load song ${songId}.`);
+      } catch (reason) {
+        if (!isStale)
+          setLoadError(describeSongFailure(songId, toRequestFailure(reason)));
       }
     }
     initialiseGame(config.songId);
@@ -197,7 +196,7 @@ const GameArea = ({ config }: GameAreaProps) => {
         {describeDifficulty(config.difficulty)}
       </span>
       <Link
-        href={newGameUrl(config)}
+        href={newGameUrl(config.difficulty)}
         className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer"
       >
         New game

@@ -15,19 +15,38 @@ function stringField(body: unknown, field: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+// The API's error code and the HTTP status, so the cause is visible: "internal_error, 500".
+function describeCause({ status, body }: RequestFailure): string {
+  const cause = [stringField(body, "code"), status].filter(
+    (part) => part !== undefined,
+  );
+  return cause.length > 0 ? cause.join(", ") : "no response";
+}
+
+export function describeSongFailure(
+  songId: number,
+  failure: RequestFailure,
+): string {
+  return stringField(failure.body, "code") === "song_not_found"
+    ? `There's no song ${songId}.`
+    : `Couldn't load song ${songId} (${describeCause(failure)}).`;
+}
+
+export function describeRandomSongFailure(failure: RequestFailure): string {
+  return `Couldn't pick a random song (${describeCause(failure)}).`;
+}
+
 // A 4xx is about the guess, so the API's message is shown as written ("xyzzy" isn't a
 // word we know.). Anything else is our fault: show the code and status, so the cause is
 // visible: "x" couldn't be checked (missing_embedding, 500).
 export function describeFailedPiece(
   piece: string,
-  { status, body }: RequestFailure,
+  failure: RequestFailure,
 ): string {
+  const { status, body } = failure;
   const detail = stringField(body, "detail");
   if (status !== undefined && status >= 400 && status < 500 && detail) {
     return detail;
   }
-  const cause = [stringField(body, "code"), status].filter(
-    (part) => part !== undefined,
-  );
-  return `"${piece}" couldn't be checked (${cause.length > 0 ? cause.join(", ") : "no response"}).`;
+  return `"${piece}" couldn't be checked (${describeCause(failure)}).`;
 }

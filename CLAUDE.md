@@ -8,7 +8,7 @@ punctuation) from the backend, shows each hidden word as blanks, and for every g
 closest guess and best similarity per word — **all game state lives here**; the backend
 (`../song-guesser-api`, separate repo) is stateless.
 
-- Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form), which navigates
+- Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form, which picks a random song or checks the chosen ID on submit), which navigates
   to `/game/[songId]?<thresholds>` (`game-area/`: fetching and game state, one large client
   component). The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,

@@ -35,8 +35,9 @@ const NumberSlider = ({
   };
 
   return (
-    <div className="flex gap-3 items-center">
-      <label htmlFor={id} className="w-48">
+    // On a phone the label takes a row of its own, above the slider and the box.
+    <div className="flex flex-wrap gap-x-3 items-center mb-2 sm:mb-0">
+      <label htmlFor={id} className="w-full sm:w-48">
         {label}
       </label>
       <input
@@ -47,7 +48,7 @@ const NumberSlider = ({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="accent-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 sm:flex-none min-w-0 accent-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
       />
       <TextInput
         size="sm"

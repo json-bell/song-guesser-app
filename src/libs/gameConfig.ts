@@ -3,7 +3,8 @@ import { Difficulty, GameConfig } from "@/libs/gameTypes";
 
 // A game's URL holds its whole config: /game/<songId>?<the four thresholds>.
 
-export const DEFAULT_SONG_ID = 7;
+// What /new-game starts from. No song ID means a random song.
+export type NewGameConfig = { songId: number | null; difficulty: Difficulty };
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
@@ -17,8 +18,16 @@ export function gameUrl({ songId, difficulty }: GameConfig): string {
   return `/game/${songId}?${difficultyQuery(difficulty)}`;
 }
 
-export function newGameUrl({ songId, difficulty }: GameConfig): string {
-  return `/new-game?songId=${songId}&${difficultyQuery(difficulty)}`;
+/** Keeps the difficulty just played, but not the song. */
+export function newGameUrl(difficulty: Difficulty): string {
+  return `/new-game?${difficultyQuery(difficulty)}`;
+}
+
+const MAX_SONG_ID_DIGITS = 9;
+
+/** Only digits can be typed or pasted into the song ID box. */
+export function cleanSongIdInput(text: string): string {
+  return text.replace(/\D/g, "").slice(0, MAX_SONG_ID_DIGITS);
 }
 
 function parseSongId(value: string | string[] | undefined): number | null {
@@ -58,9 +67,9 @@ export function parseGameConfig(
 }
 
 /** Lenient: /new-game pre-fills what it can and falls back to defaults. */
-export function parseNewGameConfig(searchParams: SearchParams): GameConfig {
+export function parseNewGameConfig(searchParams: SearchParams): NewGameConfig {
   return {
-    songId: parseSongId(searchParams.songId) ?? DEFAULT_SONG_ID,
+    songId: parseSongId(searchParams.songId),
     difficulty: parseDifficulty(searchParams) ?? DEFAULT_DIFFICULTY,
   };
 }
