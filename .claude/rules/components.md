@@ -28,7 +28,8 @@ paths:
   succeeds; past guesses record the pieces sent, and each counts as a guess. Repeating a guess
   sends nothing and shows its summary and outlines again.
 - Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
-  insert one between two adjacent word tokens. Lyrics use `font-mono` and `pre-wrap` so
+  insert one between two adjacent word tokens. `splitIntoLines` (`src/libs/tokenLines.ts`) does that
+  and splits the song's lines, spaced further apart than the rows of a wrapped line. Lyrics use `font-mono` and `pre-wrap` so
   blanks, guesses and reveals keep the same width (no layout shift on hover/fill).
 - API errors are `{detail, code}`; show them via `describeFailedPiece` (`src/libs/apiErrors.ts`),
   never by parsing `detail`. Loading states use the shared `Loading` component, or

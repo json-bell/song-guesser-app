@@ -1,6 +1,8 @@
 import { closenessColour, HintRange } from "@/libs/closenessColour";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 import { Highlight } from "@/libs/guessResults";
+import { splitIntoLines } from "@/libs/tokenLines";
+import { Fragment } from "react";
 
 type HiddenTokensProps = {
   tokens: LayoutToken[];
@@ -15,7 +17,8 @@ type HiddenTokensProps = {
 };
 
 // Renders title or lyric tokens: formatting verbatim, each word as a blank (or its closest
-// guess) until revealed.
+// guess) until revealed. The gap between the song's lines is bigger than between the rows of a
+// wrapped one, so line breaks still show on a phone.
 const HiddenTokens = ({
   tokens,
   words,
@@ -26,46 +29,27 @@ const HiddenTokens = ({
 }: HiddenTokensProps) => (
   <Container
     style={{ whiteSpace: "pre-wrap" }}
-    className={`font-mono ${className ?? ""}`}
+    className={`font-mono flex flex-col gap-2.5 leading-[1.75] ${className ?? ""}`}
   >
-    {tokens.map((token, index) => (
-      <Token
-        key={token.token_id}
-        token={token}
-        word={words[token.token_id]}
-        highlight={highlights[token.token_id]}
-        hintRange={hintRange}
-        followsWord={index > 0 && tokens[index - 1].token_type === "word"}
-      />
+    {splitIntoLines(tokens).map((line, lineIndex) => (
+      // min-h gives the empty line between verses its height.
+      <span key={lineIndex} className="block min-h-[1em]">
+        {line.map((part) =>
+          part.kind === "text" ? (
+            <Fragment key={`text-${part.tokenId}`}>{part.text}</Fragment>
+          ) : (
+            <Word
+              key={part.tokenId}
+              word={words[part.tokenId]}
+              highlight={highlights[part.tokenId]}
+              hintRange={hintRange}
+            />
+          ),
+        )}
+      </span>
     ))}
   </Container>
 );
-
-type TokenProps = {
-  token: LayoutToken;
-  // Undefined for formatting tokens.
-  word: WordState | undefined;
-  highlight: Highlight | undefined;
-  hintRange: HintRange;
-  followsWord: boolean;
-};
-
-// Spaces aren't sent, so a word straight after another word gets one in front.
-const Token = ({
-  token,
-  word,
-  highlight,
-  hintRange,
-  followsWord,
-}: TokenProps) => {
-  if (token.token_type === "formatting" || !word) return <>{token.content}</>;
-  return (
-    <>
-      {followsWord && " "}
-      <Word word={word} highlight={highlight} hintRange={hintRange} />
-    </>
-  );
-};
 
 type WordProps = {
   word: WordState;
@@ -84,8 +68,13 @@ const OUTLINES: Record<Highlight, string> = {
     "not-focus-visible:outline-1 not-focus-visible:outline-mark-already-found",
 };
 
+// Shorter than a row of text, so boxes and their outlines don't touch the rows around them.
+const BOX = "rounded-[4px] leading-tight";
+// No top padding: a blank's underscores already leave space above them.
+const PADDING = "px-1 pb-0.5";
+
 // Every layer of an unrevealed word shares the button's single grid cell.
-const CELL = "col-start-1 row-start-1";
+const CELL = `col-start-1 row-start-1 ${PADDING}`;
 
 type WordDisplay = "hidden" | "hinted" | "revealed";
 
@@ -104,7 +93,7 @@ const Word = ({ word, highlight, hintRange }: WordProps) => {
   if (display === "revealed") {
     // The same padding as a blank, so revealing a word doesn't shift the line.
     return (
-      <button className={`px-1 py-0.5 rounded-[4px] ${outline}`}>
+      <button className={`${BOX} ${PADDING} ${outline}`}>
         {word.closestGuess}
       </button>
     );
@@ -115,17 +104,17 @@ const Word = ({ word, highlight, hintRange }: WordProps) => {
   // widens it. Padding sits on each layer so the length overlay covers the whole button.
   return (
     <button
-      className={`group inline-grid place-items-center rounded-[4px] bg-surface-raised ${outline}`}
+      className={`group inline-grid place-items-center bg-surface-raised ${BOX} ${outline}`}
     >
       <span
         aria-hidden={display === "hinted"}
-        className={`${CELL} px-1 py-0.5 ${display === "hinted" ? "invisible" : "text-muted"}`}
+        className={`${CELL} ${display === "hinted" ? "invisible" : "text-muted"}`}
       >
         {"_".repeat(word.len)}
       </span>
       {display === "hinted" && (
         <span
-          className={`${CELL} px-1 py-0.5`}
+          className={CELL}
           style={{ color: closenessColour(word.similarity, hintRange) }}
         >
           {word.closestGuess}
@@ -133,7 +122,7 @@ const Word = ({ word, highlight, hintRange }: WordProps) => {
       )}
       <span
         className={
-          `${CELL} place-self-stretch grid place-items-center px-1 py-0.5 ` +
+          `${CELL} place-self-stretch grid place-items-center ` +
           "bg-surface rounded-[4px] " +
           "opacity-0 transition-opacity ease-in-out duration-3000 " +
           "group-hover:opacity-100 group-active:opacity-100 group-hover:duration-100 group-active:duration-0"

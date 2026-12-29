@@ -268,7 +268,7 @@ const GameArea = ({ config }: GameAreaProps) => {
           hintAt: config.difficulty.title_threshold,
           revealAt: config.difficulty.title_reveal_threshold,
         }}
-        className="text-3xl font-bold leading-relaxed mt-8 mb-6"
+        className="text-3xl font-bold mt-8 mb-6"
       />
       <HiddenTokens
         tokens={songLayout.tokens}
@@ -278,7 +278,6 @@ const GameArea = ({ config }: GameAreaProps) => {
           hintAt: config.difficulty.threshold,
           revealAt: config.difficulty.reveal_threshold,
         }}
-        className="leading-loose"
       />
     </div>
   );
