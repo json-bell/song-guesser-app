@@ -247,8 +247,8 @@
   --hint-near: var(--neutral-950);
   --hint-red: oklch(0.55 0.16 25);
   --hint-green: oklch(0.4 0.12 150);
-  --hint-orange: oklch(0.55 0.13 50);
-  --hint-blue: oklch(0.4 0.15 260);
+  --hint-orange: oklch(0.55 0.14 50);
+  --hint-purple: oklch(0.38 0.19 295);
   /* Behind an open dialog. */
   --scrim: oklch(0 0 0 / 0.5);
 }
@@ -273,8 +273,8 @@
   --hint-near: var(--neutral-50);
   --hint-red: oklch(0.7 0.15 25);
   --hint-green: oklch(0.85 0.17 150);
-  --hint-orange: oklch(0.7 0.14 50);
-  --hint-blue: oklch(0.82 0.1 240);
+  --hint-orange: oklch(0.7 0.15 50);
+  --hint-purple: oklch(0.82 0.11 300);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -298,8 +298,8 @@
     --hint-near: var(--neutral-50);
     --hint-red: oklch(0.7 0.15 25);
     --hint-green: oklch(0.85 0.17 150);
-    --hint-orange: oklch(0.7 0.14 50);
-    --hint-blue: oklch(0.82 0.1 240);
+    --hint-orange: oklch(0.7 0.15 50);
+    --hint-purple: oklch(0.82 0.11 300);
   }
 }
 

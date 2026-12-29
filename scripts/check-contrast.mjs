@@ -23,7 +23,7 @@ const FLOORS = [
   ["hint-red", "surface-raised", 3],
   ["hint-green", "surface-raised", 4.5],
   ["hint-orange", "surface-raised", 3],
-  ["hint-blue", "surface-raised", 4.5],
+  ["hint-purple", "surface-raised", 4.5],
 ];
 
 // Outlines around words on the page or in their boxes, and text in the surface panels.

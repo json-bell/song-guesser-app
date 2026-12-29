@@ -26,8 +26,8 @@ describe("closenessColour", () => {
     expect(closenessColour(0.25, "red-green", "off")).toBe(
       "color-mix(in oklch, var(--hint-green) 25%, var(--hint-red))",
     );
-    expect(closenessColour(1, "orange-blue", "off")).toBe(
-      "color-mix(in oklab, var(--hint-blue) 100%, var(--hint-orange))",
+    expect(closenessColour(1, "orange-purple", "off")).toBe(
+      "color-mix(in oklch, var(--hint-purple) 100%, var(--hint-orange))",
     );
   });
 
