@@ -88,12 +88,14 @@ const Setting = <Value extends string>({
   );
 };
 
+const SECTION_TITLE = "text-lg font-bold";
+
 type SettingsMenuProps = {
   dialogRef: ModalRef;
   onViewTutorial: () => void;
 };
 
-// The burger button and the settings it opens.
+// The burger button and the menu it opens.
 const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
   const [hintColours] = useStoredChoice(HINT_COLOURS);
   const [dimming] = useStoredChoice(DIMMING);
@@ -105,15 +107,16 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
     <>
       <button
         type="button"
-        aria-label="Settings"
-        title="Settings"
+        aria-label="Menu"
+        title="Menu"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
         className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
       >
         <MenuIcon />
       </button>
-      <Modal dialogRef={dialogRef} title="Settings">
+      <Modal dialogRef={dialogRef} title="Menu" centreTitle>
+        <h3 className={SECTION_TITLE}>Nav</h3>
         <button
           type="button"
           onClick={onViewTutorial}
@@ -121,8 +124,15 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
         >
           View tutorial
         </button>
+        <h3 className={`${SECTION_TITLE} border-t border-border pt-3`}>
+          Theme
+        </h3>
         <SettingsSample />
-        <Setting choice={THEME} legend="Theme:" options={THEME_OPTIONS} />
+        <Setting
+          choice={THEME}
+          legend="Light or dark:"
+          options={THEME_OPTIONS}
+        />
         <Setting
           choice={HINT_COLOURS}
           legend="Hint colours, far to close:"

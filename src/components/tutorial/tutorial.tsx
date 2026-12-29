@@ -90,25 +90,11 @@ const Tutorial = ({ dialogRef, onChangeStyles }: TutorialProps) => {
           </div>
         </li>
       </ul>
-      <button
-        type="button"
-        onClick={onChangeStyles}
-        className="self-start border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
-      >
-        Change styles
-      </button>
       <p>
         <strong>Uncover the whole title to win.</strong> The lyrics are your
         clues.
       </p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="border-2 border-accent bg-accent text-accent-contrast rounded-[8px] px-3 py-1 cursor-pointer"
-        >
-          Close
-        </button>
+      <div className="flex flex-col items-start gap-3 border-t border-border pt-3">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -118,6 +104,22 @@ const Tutorial = ({ dialogRef, onChangeStyles }: TutorialProps) => {
           />
           Don&apos;t show this again
         </label>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="border-2 border-accent bg-accent text-accent-contrast rounded-[8px] px-3 py-1 cursor-pointer"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={onChangeStyles}
+            className="border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
+          >
+            Change styles
+          </button>
+        </div>
       </div>
     </Modal>
   );

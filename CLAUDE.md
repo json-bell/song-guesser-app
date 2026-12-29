@@ -19,7 +19,7 @@ closest guess and best similarity per word — **all game state lives here**; th
   loading indicator, for every loading state) and `win-banner/` and `win-modal/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds). API response types: `src/libs/gameTypes.ts`.
-- Every page has `site-header/` (app name + API status + `settings-menu/`: a modal for the theme, hint
+- Every page has `site-header/` (app name + API status + `settings-menu/`: the menu modal, for the theme, hint
   colours, dimming and outline colours; the options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
 - Anything saved in the browser from a fixed set of values: declare it with `storedChoice(key, options,

@@ -7,12 +7,13 @@ type ModalProps = {
   // Open it with dialogRef.current.showModal(), and close it with .close().
   dialogRef: ModalRef;
   title: string;
+  centreTitle?: boolean;
   children: ReactNode;
 };
 
 // Over the page, scrolling when it's too tall. showModal() keeps focus inside, closes on Escape,
 // and gives focus back to where it was.
-const Modal = ({ dialogRef, title, children }: ModalProps) => {
+const Modal = ({ dialogRef, title, centreTitle, children }: ModalProps) => {
   const titleId = useId();
   return (
     <dialog
@@ -29,15 +30,19 @@ const Modal = ({ dialogRef, title, children }: ModalProps) => {
       }
     >
       <div className="flex flex-col gap-3 p-4">
-        <div className="flex justify-between items-center">
-          <h2 id={titleId} className="text-lg font-bold">
+        {/* Equal side columns, so a centred title ignores the close button's width. */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+          <h2
+            id={titleId}
+            className={`text-lg font-bold ${centreTitle ? "col-start-2" : "col-span-2"}`}
+          >
             {title}
           </h2>
           <button
             type="button"
             aria-label={`Close ${title}`}
             onClick={() => dialogRef.current?.close()}
-            className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
+            className="col-start-3 justify-self-end grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
           >
             <CrossIcon />
           </button>
