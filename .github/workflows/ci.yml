@@ -32,3 +32,5 @@ jobs:
       - run: npm test
       - run: npm run check:contrast
       - run: npm run build
+      # In the runner's own Chrome, against the build
+      - run: npm run test:journeys
