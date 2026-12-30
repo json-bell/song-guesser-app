@@ -199,13 +199,22 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           legend="Mark hints with:"
           options={HINT_MARK_OPTIONS}
         />
-        <button
-          type="button"
-          onClick={() => resetChoices(DISPLAY_CHOICES)}
-          className={`${MENU_BUTTON} self-start`}
-        >
-          Reset default theme
-        </button>
+        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="border-2 border-accent bg-accent text-accent-contrast rounded-[8px] px-3 py-1 cursor-pointer"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => resetChoices(DISPLAY_CHOICES)}
+            className={MENU_BUTTON}
+          >
+            Reset default theme
+          </button>
+        </div>
       </Modal>
     </>
   );
