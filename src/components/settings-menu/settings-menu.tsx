@@ -129,7 +129,11 @@ const SettingsMenu = ({ dialogRef }: SettingsMenuProps) => {
         <CogIcon />
       </button>
       <Modal dialogRef={dialogRef} title="Settings" centreTitle>
+        <h3 className="font-bold">Preview</h3>
         <SettingsSample />
+        <h3 className="font-bold border-t border-border pt-3">
+          Theme settings
+        </h3>
         <Setting
           choice={THEME}
           legend="Light or dark:"

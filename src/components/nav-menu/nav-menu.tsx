@@ -39,7 +39,7 @@ const NavMenu = ({ onViewTutorial, buttonClassName = "" }: NavMenuProps) => {
             }}
             linkClassName={
               "block w-full px-4 py-3 text-left cursor-pointer hover:bg-surface-raised " +
-              "not-last:border-b not-last:border-border aria-[current=page]:font-bold"
+              "not-last:border-b not-last:border-border aria-[current=page]:underline"
             }
           />
         </nav>
