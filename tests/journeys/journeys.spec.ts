@@ -81,9 +81,10 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  // Not innerWidth, which grows on a phone when the page is too wide.
+  // The styles clip what's too wide, so it's cut off rather than scrolling. Only the body's own
+  // width shows it.
   const fitsAcross = async (page: Page) =>
-    (await page.evaluate(() => document.documentElement.scrollWidth)) <=
+    (await page.evaluate(() => document.body.scrollWidth)) <=
     page.viewportSize()!.width;
 
   test("the menu reaches every page, and each fits", async ({ page }) => {
