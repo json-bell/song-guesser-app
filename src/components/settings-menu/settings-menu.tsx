@@ -6,6 +6,7 @@ import {
   Colour,
   Dimming,
   DIMMING,
+  DISPLAY_CHOICES,
   FAR_COLOUR,
   HINT_MARK,
   HintMark,
@@ -15,7 +16,11 @@ import {
   Theme,
   THEME,
 } from "@/libs/displaySettings";
-import { StoredChoice, subscribeToChoices } from "@/libs/storedChoice";
+import {
+  resetChoices,
+  StoredChoice,
+  subscribeToChoices,
+} from "@/libs/storedChoice";
 import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
 import Link from "next/link";
@@ -40,9 +45,9 @@ const DIMMING_LABELS: { value: Dimming; label: string }[] = [
 ];
 
 const REVEAL_MARK_OPTIONS: RadioOption<RevealMark>[] = [
-  { value: "tint", label: "Tint" },
   { value: "underline", label: "Underline" },
   { value: "outline", label: "Outline" },
+  { value: "tint", label: "Tint" },
   { value: "off", label: "Off" },
 ];
 
@@ -101,7 +106,7 @@ const ColourSetting = ({ choice, legend, strength }: ColourSettingProps) => {
 };
 
 const SECTION_TITLE = "text-lg font-bold";
-const NAV_BUTTON =
+const MENU_BUTTON =
   "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
 
 type SettingsMenuProps = {
@@ -135,18 +140,22 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           <Link
             href="/new-game"
             onClick={() => dialogRef.current?.close()}
-            className={NAV_BUTTON}
+            className={MENU_BUTTON}
           >
             New game
           </Link>
           <Link
             href="/past-games"
             onClick={() => dialogRef.current?.close()}
-            className={NAV_BUTTON}
+            className={MENU_BUTTON}
           >
             Past games
           </Link>
-          <button type="button" onClick={onViewTutorial} className={NAV_BUTTON}>
+          <button
+            type="button"
+            onClick={onViewTutorial}
+            className={MENU_BUTTON}
+          >
             View tutorial
           </button>
         </nav>
@@ -190,6 +199,13 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           legend="Mark hints with:"
           options={HINT_MARK_OPTIONS}
         />
+        <button
+          type="button"
+          onClick={() => resetChoices(DISPLAY_CHOICES)}
+          className={`${MENU_BUTTON} self-start`}
+        >
+          Reset default theme
+        </button>
       </Modal>
     </>
   );

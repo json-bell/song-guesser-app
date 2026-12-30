@@ -58,6 +58,19 @@ export function saveChoice<Value extends string>(
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/** Back to the defaults. Forgets the saved values, so a later change of default applies too. */
+export function resetChoices(choices: readonly StoredChoice<string>[]) {
+  for (const { key } of choices) {
+    unsaved.delete(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Blocked: nothing was saved.
+    }
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 /** Calls back when any choice changes, here or in another tab. Returns the unsubscribe. */
 export function subscribeToChoices(onChange: () => void): () => void {
   window.addEventListener(CHANGE_EVENT, onChange);

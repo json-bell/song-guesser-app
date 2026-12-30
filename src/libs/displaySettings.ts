@@ -25,7 +25,7 @@ export const CLOSE_COLOUR = storedChoice(
 export const REVEAL_COLOUR = storedChoice(
   "swiftle-reveal-colour",
   COLOURS,
-  "green",
+  "blue",
 );
 export const DIMMING = storedChoice(
   "swiftle-dimming",
@@ -36,14 +36,25 @@ export const DIMMING = storedChoice(
 // coloured box is hard to read.
 export const REVEAL_MARK = storedChoice(
   "swiftle-reveal-mark",
-  ["tint", "underline", "outline", "off"],
-  "tint",
+  ["underline", "outline", "tint", "off"],
+  "underline",
 );
 export const HINT_MARK = storedChoice(
   "swiftle-hint-mark",
   ["underline", "outline", "off"],
   "underline",
 );
+
+// Everything above, for resetting them together.
+export const DISPLAY_CHOICES = [
+  THEME,
+  FAR_COLOUR,
+  CLOSE_COLOUR,
+  REVEAL_COLOUR,
+  DIMMING,
+  REVEAL_MARK,
+  HINT_MARK,
+];
 
 export type Theme = ChoiceValue<typeof THEME>;
 export type Colour = (typeof COLOURS)[number];
