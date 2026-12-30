@@ -10,7 +10,11 @@ test.beforeEach(async ({ page }) => {
   await page.route(
     (url) => API_PATHS.test(url.pathname),
     (route) => {
-      const { status, body } = answer(new URL(route.request().url()), today());
+      const { status, body } = answer(
+        new URL(route.request().url()),
+        today(),
+        route.request().postData() ?? undefined,
+      );
       return route.fulfill({
         status,
         json: body,

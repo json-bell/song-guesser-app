@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeFailedGuess,
   describeFailedPiece,
   describeRandomSongFailure,
   describeSongFailure,
@@ -80,5 +81,23 @@ describe("isRejected", () => {
     [undefined, false],
   ])("status %s → %s", (status, expected) => {
     expect(isRejected({ status })).toBe(expected);
+  });
+});
+
+describe("describeFailedGuess", () => {
+  it("shows the API's message, unless the fault is ours", () => {
+    const detail = '"xyzzy" isn\'t a word we know.';
+    expect(
+      describeFailedGuess({
+        guess: "xyzzy",
+        error: { code: "unknown_word", detail },
+      }),
+    ).toBe(detail);
+    expect(
+      describeFailedGuess({
+        guess: "ghost",
+        error: { code: "missing_embedding", detail: "Run `make embed-words`." },
+      }),
+    ).toBe('"ghost" couldn\'t be checked (missing_embedding).');
   });
 });

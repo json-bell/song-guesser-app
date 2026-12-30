@@ -13,10 +13,10 @@ const countGuesses = (count: number) =>
 // of guessing.
 const SavedGuessesStatus = ({
   missingCount,
-  status: { isSending, hasFailed, willRetry, tryNow },
+  status: { isSending, failure, willRetry, tryNow },
 }: SavedGuessesStatusProps) => {
   if (missingCount === 0) return null;
-  if (!hasFailed)
+  if (!failure)
     return <Loading label={`Loading ${countGuesses(missingCount)}`} />;
   return (
     <div className="flex flex-wrap items-center gap-2 mb-2">

@@ -1,8 +1,10 @@
 import apiClient from "./apiClient";
 import {
   DailySongResponse,
+  FailedGuess,
   GameConfig,
   GameStartResponse,
+  GuessesResponse,
   GuessResponse,
   RandomSongResponse,
 } from "./gameTypes";
@@ -32,4 +34,23 @@ export async function fetchGuess(
     params: { guess, ...difficulty },
   });
   return response.data;
+}
+
+// The most the API takes in one request.
+const MAX_GUESSES = 500;
+
+/** One result per guess, in order. Fails as a whole if any request does. */
+export async function fetchGuesses(
+  { songId, difficulty }: GameConfig,
+  guesses: string[],
+): Promise<(GuessResponse | FailedGuess)[]> {
+  const results: (GuessResponse | FailedGuess)[] = [];
+  for (let start = 0; start < guesses.length; start += MAX_GUESSES) {
+    const response = await apiClient.post<GuessesResponse>(
+      `/game/guesses/${songId}`,
+      { guesses: guesses.slice(start, start + MAX_GUESSES), ...difficulty },
+    );
+    results.push(...response.data.results);
+  }
+  return results;
 }

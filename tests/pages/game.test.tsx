@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
   api,
@@ -76,7 +76,7 @@ it("doesn't count a guess that fails", async () => {
   expect(await pastGuess(/^1\. river: 2 reveals/)).toBeTruthy();
 });
 
-it("sends a resumed game's guesses again, and any that fail when asked", async () => {
+it("sends a resumed game's guesses in one request, again if it fails", async () => {
   await open();
   await guess("river");
   await pastGuess(/^1\. river/);
@@ -84,15 +84,37 @@ it("sends a resumed game's guesses again, and any that fail when asked", async (
   await pastGuess(/^2\. home/);
 
   await refresh();
-  api.down = ["guess=river"];
+  api.down = ["/game/guesses/"];
   await click("Resume");
-  expect(await pastGuess("2. home: 1 reveal, 0 hints")).toBeTruthy();
-  expect(await screen.findByText(/1 guess couldn't be loaded/)).toBeTruthy();
+  expect(await screen.findByText(/2 guesses couldn't be loaded/)).toBeTruthy();
+  expect(
+    await pastGuess("1. river: couldn't be loaded (no response)"),
+  ).toBeTruthy();
 
   api.down = [];
+  api.requests = [];
   await click("Try now");
   expect(await pastGuess("1. river: 2 reveals, 0 hints")).toBeTruthy();
-  await waitFor(() =>
-    expect(screen.queryByText(/couldn't be loaded/)).toBeNull(),
-  );
+  expect(await pastGuess("2. home: 1 reveal, 0 hints")).toBeTruthy();
+  expect(screen.queryByText(/couldn't be loaded/)).toBeNull();
+  expect(api.requests).toEqual(["/game/guesses/1"]);
+});
+
+it("says why one saved guess is turned down, and loads the rest", async () => {
+  await open();
+  await guess("river");
+  await pastGuess(/^1\. river/);
+  // A word the API knew when it was guessed, but doesn't any more
+  const [key, saved] = Object.entries(localStorage).find(([name]) =>
+    name.startsWith("swiftle-game-"),
+  )!;
+  localStorage.setItem(key, saved.replace('["river"]', '["xyzzy","river"]'));
+
+  await refresh();
+  await click("Resume");
+  expect(await pastGuess("2. river: 2 reveals, 0 hints")).toBeTruthy();
+  expect(
+    await pastGuess('1. xyzzy: "xyzzy" isn\'t a word we know.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/couldn't be loaded/)).toBeNull();
 });
