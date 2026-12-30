@@ -81,8 +81,10 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  const fitsAcross = (page: Page) =>
-    page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  // Not innerWidth, which grows on a phone when the page is too wide.
+  const fitsAcross = async (page: Page) =>
+    (await page.evaluate(() => document.documentElement.scrollWidth)) <=
+    page.viewportSize()!.width;
 
   test("the menu reaches every page, and each fits", async ({ page }) => {
     await arrive(page);
