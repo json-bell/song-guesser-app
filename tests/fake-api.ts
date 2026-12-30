@@ -81,9 +81,10 @@ const error = (status: number, code: string, detail: string): Answer => ({
 });
 
 /** Paths the API answers. The app's own pages never start with these. */
-export const API_PATHS = /^\/(songs|health|game\/(start|guess))\//;
+export const API_PATHS = /^\/(songs|health|game\/(start|guess|guesses))\//;
 
-export function answer(url: URL, today: string): Answer {
+/** `body` is a POST's, as text. */
+export function answer(url: URL, today: string, body?: string): Answer {
   const { pathname, searchParams } = url;
   if (pathname === "/health/db") return ok({ database: 1 });
   if (pathname === "/songs/random") return ok({ song_id: RANDOM_SONG });
@@ -103,8 +104,27 @@ export function answer(url: URL, today: string): Answer {
       tokens: layout(tokens, false),
     } satisfies GameStartResponse);
 
-  const guess = searchParams.get("guess") ?? "";
+  if (action === "guesses") {
+    const { guesses, ...limits } = JSON.parse(body ?? "");
+    const results = (guesses as string[]).map((guess) => {
+      const scored = answerGuess(guess, tokens, limits);
+      return scored.status === 200
+        ? scored.body
+        : { guess, error: scored.body };
+    });
+    return ok({ results });
+  }
+
   const limit = (name: keyof Difficulty) => Number(searchParams.get(name));
+  return answerGuess(searchParams.get("guess") ?? "", tokens, {
+    threshold: limit("threshold"),
+    reveal_threshold: limit("reveal_threshold"),
+    title_threshold: limit("title_threshold"),
+    title_reveal_threshold: limit("title_reveal_threshold"),
+  });
+}
+
+function answerGuess(guess: string, tokens: Token[], limits: Difficulty) {
   const isKnown =
     guess in SIMILARITIES ||
     Object.values(SONGS).some(({ title, lyrics }) =>
@@ -112,12 +132,5 @@ export function answer(url: URL, today: string): Answer {
     );
   if (!isKnown)
     return error(422, "unknown_word", `"${guess}" isn't a word we know.`);
-  return ok(
-    score(guess, tokens, {
-      threshold: limit("threshold"),
-      reveal_threshold: limit("reveal_threshold"),
-      title_threshold: limit("title_threshold"),
-      title_reveal_threshold: limit("title_reveal_threshold"),
-    }),
-  );
+  return ok(score(guess, tokens, limits));
 }

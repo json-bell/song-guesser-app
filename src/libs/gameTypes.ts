@@ -28,6 +28,12 @@ export type GuessResponse = {
   reveals: { token_id: number; content: string }[];
 };
 
+// One guess among several that couldn't be scored.
+export type FailedGuess = { guess: string; error: ApiErrorResponse };
+
+// One result per guess, in the order sent.
+export type GuessesResponse = { results: (GuessResponse | FailedGuess)[] };
+
 // Per-word game state, keyed by token_id. Title and lyric words share one map.
 export type WordState = {
   len: number;
@@ -39,7 +45,7 @@ export type WordState = {
   foundBy: null | string;
 };
 
-// Sent as-is as /game/guess query params, so the keys match the API's names.
+// Sent as-is to /game/guess and /game/guesses, so the keys match the API's names.
 export type Difficulty = {
   threshold: number;
   reveal_threshold: number;

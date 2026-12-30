@@ -74,7 +74,7 @@ export async function visit(address: string) {
     api.requests.push(url.pathname + url.search);
     if (api.down.some((path) => url.href.includes(path)))
       throw new AxiosError("Network Error", "ERR_NETWORK", config);
-    const { status, body } = answer(url, today());
+    const { status, body } = answer(url, today(), config.data);
     const response = { status, data: body, config } as AxiosResponse;
     if (status >= 400)
       throw new AxiosError("Failed", undefined, config, null, response);

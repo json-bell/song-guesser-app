@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import { FailedGuess } from "./gameTypes";
 
 // What a failed request tells us: its HTTP status and body, if it got a response at all.
 export type RequestFailure = { status?: number; body?: unknown };
@@ -64,4 +65,12 @@ export function describeFailedPiece(
     return detail;
   }
   return `"${piece}" couldn't be checked (${describeCause(failure)}).`;
+}
+
+/** Why one guess among several couldn't be scored. */
+export function describeFailedGuess({ guess, error }: FailedGuess): string {
+  // The one error that's our fault rather than the guess's: its message is for us.
+  return error.code === "missing_embedding"
+    ? describeFailedPiece(guess, { body: error })
+    : error.detail;
 }

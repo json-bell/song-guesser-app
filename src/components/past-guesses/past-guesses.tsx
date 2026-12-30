@@ -9,7 +9,7 @@ type PastGuessesProps = {
   // Saved guesses the API turned down, and why.
   rejections: ReadonlyMap<string, string>;
   // For a saved guess that has no response yet.
-  describeMissing: (guess: string) => string;
+  missingLabel: string;
   words: Record<number, WordState>;
 };
 
@@ -18,7 +18,7 @@ const PastGuesses = ({
   guesses,
   responses,
   rejections,
-  describeMissing,
+  missingLabel,
   words,
 }: PastGuessesProps) => {
   const newestFirst = guesses
@@ -31,7 +31,7 @@ const PastGuesses = ({
       <GuessCounts effect={getGuessEffect(words, [response])} />
     ) : (
       <span className="text-muted">
-        {rejections.get(guess) ?? describeMissing(guess)}
+        {rejections.get(guess) ?? missingLabel}
       </span>
     );
   };
