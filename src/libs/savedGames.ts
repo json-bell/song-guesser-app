@@ -7,16 +7,20 @@ import { Difficulty, GameConfig, GameStartResponse } from "./gameTypes";
 // attempt. Only the guesses are needed to rebuild it; the counts and title are for the list.
 // Each field is explained in the workspace's docs/tickets/031-saved-games/README.md.
 
-const SONG_CHOICES = ["random", "specific"] as const;
+const SONG_CHOICES = ["daily", "random", "specific"] as const;
 export type SongChoice = (typeof SONG_CHOICES)[number];
 
+// How the song was picked when the game was created. A daily keeps its day, in UTC ("2026-12-30").
+export type SongSource =
+  | { songChoice: "daily"; dailyDate: string }
+  | { songChoice: Exclude<SongChoice, "daily"> };
+
 export type SavedGame = GameConfig &
-  GameProgress & {
+  GameProgress &
+  SongSource & {
     version: 1;
     // Tells attempts at the same song and difficulty apart. Never in a link.
     id: string;
-    // How the song was picked when the game was created.
-    songChoice: SongChoice;
     // Both ISO, in UTC. createdAt is only for show; updatedAt decides which attempt a link opens.
     createdAt: string;
     updatedAt: string;
@@ -38,6 +42,14 @@ function isDate(value: unknown): value is string {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
 }
 
+function isSongSource(value: Record<string, unknown>): boolean {
+  return value.songChoice === "daily"
+    ? typeof value.dailyDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(value.dailyDate) &&
+        isDate(value.dailyDate)
+    : SONG_CHOICES.some((choice) => choice === value.songChoice);
+}
+
 function isDifficulty(value: unknown): value is Difficulty {
   return (
     isRecord(value) &&
@@ -56,7 +68,7 @@ function isSavedGame(value: unknown): value is SavedGame {
     typeof value.id === "string" &&
     Number.isInteger(value.songId) &&
     isDifficulty(value.difficulty) &&
-    SONG_CHOICES.some((choice) => choice === value.songChoice) &&
+    isSongSource(value) &&
     isDate(value.createdAt) &&
     isDate(value.updatedAt) &&
     Array.isArray(guesses) &&
@@ -136,7 +148,7 @@ function newId(): string {
 
 export function createSavedGame(
   { songId, difficulty }: GameConfig,
-  songChoice: SongChoice,
+  source: SongSource,
   song: GameStartResponse,
 ): SavedGame {
   const now = new Date().toISOString();
@@ -145,7 +157,7 @@ export function createSavedGame(
     id: newId(),
     songId,
     difficulty,
-    songChoice,
+    ...source,
     createdAt: now,
     updatedAt: now,
     guesses: [],
@@ -193,6 +205,15 @@ export function saveProgress(
   // The saved copy is gone if past games were cleared in another tab: this puts it back.
   const saved = readGame(game.id) ?? game;
   writeGame(withProgress(saved, guesses, progress, new Date().toISOString()));
+}
+
+export function clearSavedGame(id: string) {
+  try {
+    localStorage.removeItem(KEY_PREFIX + id);
+  } catch (reason) {
+    console.error("Couldn't clear the saved game:", reason);
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 export function clearSavedGames() {

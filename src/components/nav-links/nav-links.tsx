@@ -1,6 +1,6 @@
 "use client";
 
-import { newGameUrl, parseNewGameConfig } from "@/libs/gameConfig";
+import { dailyUrl, newGameUrl, parseNewGameConfig } from "@/libs/gameConfig";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -12,61 +12,63 @@ type NavLinksProps = {
   linkClassName: string;
 };
 
-type NewGameLinkProps = Pick<NavLinksProps, "onNavigate" | "linkClassName"> & {
-  href?: string;
-};
+type PageLinkProps = Pick<NavLinksProps, "onNavigate" | "linkClassName">;
 
-const NewGameLink = ({
-  href = "/new-game",
+const PageLink = ({
+  href,
+  label,
   onNavigate,
   linkClassName,
-}: NewGameLinkProps) => (
+}: PageLinkProps & { href: string; label: string }) => (
   <Link
     href={href}
     onClick={onNavigate}
-    aria-current={usePathname() === "/new-game" ? "page" : undefined}
+    aria-current={usePathname() === href.split("?")[0] ? "page" : undefined}
     className={linkClassName}
   >
-    New game
+    {label}
   </Link>
 );
 
-// From a game, the form starts on that game's difficulty.
-const NewGameLinkFromPage = (props: NewGameLinkProps) => {
+const StartLinks = ({
+  dailyHref = "/daily",
+  practiceHref = "/new-game",
+  ...linkProps
+}: PageLinkProps & { dailyHref?: string; practiceHref?: string }) => (
+  <>
+    <PageLink href={dailyHref} label="Daily" {...linkProps} />
+    <PageLink href={practiceHref} label="Practice" {...linkProps} />
+  </>
+);
+
+// From a game, the forms start on that game's difficulty.
+const StartLinksFromPage = (linkProps: PageLinkProps) => {
   const isGame = usePathname().startsWith("/game/");
   const searchParams = useSearchParams();
-  if (!isGame) return <NewGameLink {...props} />;
+  if (!isGame) return <StartLinks {...linkProps} />;
   const { difficulty } = parseNewGameConfig(Object.fromEntries(searchParams));
-  return <NewGameLink {...props} href={newGameUrl(difficulty)} />;
+  return (
+    <StartLinks
+      {...linkProps}
+      dailyHref={dailyUrl(difficulty)}
+      practiceHref={newGameUrl(difficulty)}
+    />
+  );
 };
 
 // The site's pages, for a <nav>. In the header on a wide screen, and in its menu on a phone.
-const NavLinks = ({
-  onViewTutorial,
-  onNavigate,
-  linkClassName,
-}: NavLinksProps) => (
+const NavLinks = ({ onViewTutorial, ...linkProps }: NavLinksProps) => (
   <>
-    {/* The build can't know a page's search params, so it renders the plain link. */}
-    <Suspense
-      fallback={
-        <NewGameLink onNavigate={onNavigate} linkClassName={linkClassName} />
-      }
-    >
-      <NewGameLinkFromPage
-        onNavigate={onNavigate}
-        linkClassName={linkClassName}
-      />
+    {/* The build can't know a page's search params, so it renders the plain links. */}
+    <Suspense fallback={<StartLinks {...linkProps} />}>
+      <StartLinksFromPage {...linkProps} />
     </Suspense>
-    <Link
-      href="/past-games"
-      onClick={onNavigate}
-      aria-current={usePathname() === "/past-games" ? "page" : undefined}
-      className={linkClassName}
+    <PageLink href="/past-games" label="Past games" {...linkProps} />
+    <button
+      type="button"
+      onClick={onViewTutorial}
+      className={linkProps.linkClassName}
     >
-      Past games
-    </Link>
-    <button type="button" onClick={onViewTutorial} className={linkClassName}>
       Tutorial
     </button>
   </>

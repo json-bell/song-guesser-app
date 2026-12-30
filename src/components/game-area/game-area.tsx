@@ -1,6 +1,8 @@
 "use client";
 
 import { describeSongFailure, toRequestFailure } from "@/libs/apiErrors";
+import { sourceForStartingAgain } from "@/libs/daily";
+import { describeSongChoice } from "@/libs/describeSavedGame";
 import { describeDifficulty } from "@/libs/difficulty";
 import { GameConfig, GameStartResponse } from "@/libs/gameTypes";
 import { getBlankWords } from "@/libs/guessResults";
@@ -45,7 +47,8 @@ const GameArea = ({ config }: GameAreaProps) => {
 
         // Only now, so a link to a missing song saves nothing.
         const savedGame =
-          findSavedGame(config) ?? createSavedGame(config, "specific", song);
+          findSavedGame(config) ??
+          createSavedGame(config, { songChoice: "specific" }, song);
         setOpenGame({
           song,
           savedGame,
@@ -66,7 +69,10 @@ const GameArea = ({ config }: GameAreaProps) => {
 
   const gameHeader = (
     <p>
-      Song {config.songId} · Difficulty: {describeDifficulty(config.difficulty)}
+      Song {config.songId}
+      {openGame?.savedGame.songChoice === "daily" &&
+        ` · ${describeSongChoice(openGame.savedGame)}`}{" "}
+      · Difficulty: {describeDifficulty(config.difficulty)}
     </p>
   );
 
@@ -100,7 +106,11 @@ const GameArea = ({ config }: GameAreaProps) => {
             onStartAgain={() =>
               setOpenGame({
                 song,
-                savedGame: createSavedGame(config, "specific", song),
+                savedGame: createSavedGame(
+                  config,
+                  sourceForStartingAgain(savedGame),
+                  song,
+                ),
                 isAsking: false,
               })
             }

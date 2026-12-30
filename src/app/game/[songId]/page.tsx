@@ -18,8 +18,8 @@ export default async function GamePage({
           That game link isn&apos;t valid: the song ID must be a whole number,
           and each threshold a number from 0 to 1.
         </p>
-        <Link href="/new-game" className="underline">
-          Set up a new game
+        <Link href="/daily" className="underline">
+          Play today&apos;s song
         </Link>
       </div>
     );

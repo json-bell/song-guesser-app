@@ -19,6 +19,9 @@ export type ApiErrorResponse = { detail: string; code: string };
 
 export type RandomSongResponse = { song_id: number };
 
+// date is today in UTC: "2026-12-30".
+export type DailySongResponse = { song_id: number; date: string };
+
 export type GuessResponse = {
   guess: string;
   similarities: { token_id: number; similarity: number }[];

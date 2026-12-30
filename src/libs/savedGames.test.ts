@@ -30,12 +30,25 @@ describe("parseSavedGame", () => {
     expect(parseSavedGame(JSON.stringify(game))).toEqual(game);
   });
 
+  it("reads back a daily, with its date", () => {
+    const daily = { ...game, songChoice: "daily", dailyDate: "2026-12-30" };
+    expect(parseSavedGame(JSON.stringify(daily))).toEqual(daily);
+  });
+
   it.each([
     ["nothing", null],
     ["broken JSON", '{"version": 1'],
     ["another type", "[]"],
     ["a later version", JSON.stringify({ ...game, version: 2 })],
     ["an unknown song choice", JSON.stringify({ ...game, songChoice: "x" })],
+    [
+      "a daily without its date",
+      JSON.stringify({ ...game, songChoice: "daily" }),
+    ],
+    [
+      "a daily with a bad date",
+      JSON.stringify({ ...game, songChoice: "daily", dailyDate: "30 Dec" }),
+    ],
     ["a bad date", JSON.stringify({ ...game, updatedAt: "yesterday" })],
     ["a guess that isn't text", JSON.stringify({ ...game, guesses: [1] })],
     [

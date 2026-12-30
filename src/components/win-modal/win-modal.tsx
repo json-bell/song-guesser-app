@@ -42,7 +42,7 @@ const WinModal = ({ guessesToWin, stats, newGameHref }: WinModalProps) => {
           href={newGameHref}
           className="border-2 border-border bg-surface rounded-[8px] px-3 py-1 hover:bg-surface-raised"
         >
-          New game
+          Practice
         </Link>
       </div>
     </Modal>

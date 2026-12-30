@@ -1,9 +1,23 @@
-import { SavedGame, SongChoice } from "./savedGames";
+import { SavedGame } from "./savedGames";
 
-export const SONG_CHOICE_LABELS: Record<SongChoice, string> = {
-  random: "Random",
-  specific: "Chosen song",
-};
+/** A daily's day: "30 December", with the year if it isn't this one. Only in the browser. */
+export function formatDailyDate(date: string, now = new Date()): string {
+  const isThisYear = date.startsWith(`${now.getUTCFullYear()}-`);
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "long",
+    year: isThisYear ? undefined : "numeric",
+    // It's a UTC day, so another time zone could show the day before.
+    timeZone: "UTC",
+  }).format(new Date(date));
+}
+
+/** "Daily · 30 December", "Random" or "Chosen song" */
+export function describeSongChoice(game: SavedGame): string {
+  if (game.songChoice === "daily")
+    return `Daily · ${formatDailyDate(game.dailyDate)}`;
+  return game.songChoice === "random" ? "Random" : "Chosen song";
+}
 
 const countOf = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;

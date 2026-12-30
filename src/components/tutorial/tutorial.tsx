@@ -95,6 +95,10 @@ const Tutorial = ({ dialogRef, onChangeStyles }: TutorialProps) => {
         <strong>Uncover the whole title to win.</strong> The lyrics are your
         clues.
       </p>
+      <p>
+        <strong>Daily</strong> is one song a day, the same for everyone.{" "}
+        <strong>Practice</strong> is for any other song.
+      </p>
       <div className="flex flex-col items-start gap-3 border-t border-border pt-3">
         <label className="flex items-center gap-2 cursor-pointer">
           <input

@@ -8,7 +8,8 @@ punctuation) from the backend, shows each hidden word as blanks, and for every g
 closest guess and best similarity per word — **all game state lives here**; the backend
 (`../song-guesser-api`, separate repo) is stateless.
 
-- Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form, which picks a random song or checks the chosen ID on submit), which navigates
+- Routes: `/` redirects to `/daily` (`daily/`: today's games to resume, and `game-setup/` asking only for the difficulty). Link to `/daily`, never `/`. `/new-game`, called "Practice"
+  on screen, is the whole `game-setup/` form (song + difficulty; the song is picked or checked on submit). Both navigate
   to `/game/[songId]?<thresholds>` (`game-area/` loads the song and opens or creates the saved game, asking first with `resume-prompt/`; `game/` is
   one attempt: guessing, game state and saving). `/past-games` (`past-games/`) lists every saved game. The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,
@@ -23,7 +24,7 @@ closest guess and best similarity per word — **all game state lives here**; th
   colours, dimming and how words are marked, plus the guess box's pin; the display options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
 - **Saved games:** `src/libs/savedGames.ts` keeps one `localStorage` entry per attempt. A game's link opens the attempt with the
-  newest `updatedAt`. Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:
+  newest `updatedAt`. Start always creates one, Resume continues one. A daily keeps its UTC day in `dailyDate` (`src/libs/daily.ts`). Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:
   the workspace's `docs/tickets/031-saved-games/README.md`. Changing the shape means a new `version`.
 - Anything saved in the browser from a fixed set of values: declare it with `storedChoice(key, options,
 default)` and use `const [value, setValue] = useStoredChoice(CHOICE)`. An unknown value counts as the default.

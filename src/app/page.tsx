@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// No homepage yet: go straight to setting up a game.
+// The daily song is the front door.
 export default function Home() {
-  redirect("/new-game");
+  redirect("/daily");
 }
