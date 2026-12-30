@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Raw ChatGPT planning output - useful parts extracted into ../song-guesser-api/docs/
 docs/archive/
+
+# Playwright
+/test-results/
