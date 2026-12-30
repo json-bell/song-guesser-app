@@ -16,7 +16,7 @@ const SCALES: Record<HintColours, Scale> = {
   // The middle is chosen, as either way round the wheel passes through red or a rainbow. Its
   // ends stay apart with red-green colour blindness.
   "yellow-purple": {
-    tokens: ["--hint-yellow", "--hint-soft-blue", "--hint-purple"],
+    tokens: ["--hint-yellow", "--hint-middle-blue", "--hint-purple"],
     blend: "oklab",
   },
   blue: { tokens: ["--hint-blue-far", "--hint-blue-near"], blend: "oklab" },

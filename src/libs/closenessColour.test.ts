@@ -27,7 +27,7 @@ describe("closenessColour", () => {
       "color-mix(in oklch, var(--hint-green) 25%, var(--hint-red))",
     );
     expect(closenessColour(1, "yellow-purple", "off")).toBe(
-      "color-mix(in oklab, var(--hint-purple) 100%, var(--hint-soft-blue))",
+      "color-mix(in oklab, var(--hint-purple) 100%, var(--hint-middle-blue))",
     );
   });
 
@@ -44,10 +44,10 @@ describe("closenessColour", () => {
 
 describe("a scale with a middle colour", () => {
   it.each([
-    [0, "var(--hint-soft-blue) 0%, var(--hint-yellow)"],
-    [0.25, "var(--hint-soft-blue) 50%, var(--hint-yellow)"],
-    [0.5, "var(--hint-purple) 0%, var(--hint-soft-blue)"],
-    [0.75, "var(--hint-purple) 50%, var(--hint-soft-blue)"],
+    [0, "var(--hint-middle-blue) 0%, var(--hint-yellow)"],
+    [0.25, "var(--hint-middle-blue) 50%, var(--hint-yellow)"],
+    [0.5, "var(--hint-purple) 0%, var(--hint-middle-blue)"],
+    [0.75, "var(--hint-purple) 50%, var(--hint-middle-blue)"],
   ])("at %s", (position, mix) => {
     expect(closenessColour(position, "yellow-purple", "off")).toBe(
       `color-mix(in oklab, ${mix})`,
