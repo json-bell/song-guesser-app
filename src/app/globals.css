@@ -314,6 +314,7 @@
 
 /* Only semantic colours exist as utilities: Tailwind's default palette is switched off. */
 @theme inline {
+  --font-mono: var(--font-roboto-mono);
   --color-*: initial;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
