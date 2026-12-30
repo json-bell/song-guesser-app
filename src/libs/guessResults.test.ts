@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GuessResponse, WordState } from "./gameTypes";
-import { getGuessEffect, getHighlights, replayGuesses } from "./guessResults";
+import {
+  getGuessEffect,
+  getHighlights,
+  inOrder,
+  replayGuesses,
+} from "./guessResults";
 
 function blank(len = 4): WordState {
   return {
@@ -164,5 +169,32 @@ describe("getHighlights", () => {
         alreadyFoundIds: [4],
       }),
     ).toEqual({ 1: "revealed", 2: "hinted", 3: "hinted", 4: "alreadyFound" });
+  });
+});
+
+describe("inOrder", () => {
+  it("gives the same board whatever order the responses arrive in", () => {
+    // A tie, which the earlier guess wins, and a closer guess made last.
+    const you = response("you", [[1, 0.5]]);
+    const me = response("me", [
+      [1, 0.5],
+      [2, 0.4],
+    ]);
+    const us = response("us", [[2, 0.6]]);
+    const board = (...arrived: GuessResponse[]) =>
+      replayGuesses(
+        { 1: blank(), 2: blank() },
+        inOrder(
+          ["you", "me", "us"],
+          new Map(arrived.map((each) => [each.guess, each])),
+        ),
+      );
+    expect(board(us, me, you)).toEqual(board(you, me, us));
+    expect(board(us, me, you)[1].closestGuess).toBe("you");
+  });
+
+  it("skips a guess that has no response yet", () => {
+    const you = response("you");
+    expect(inOrder(["me", "you"], new Map([["you", you]]))).toEqual([you]);
   });
 });

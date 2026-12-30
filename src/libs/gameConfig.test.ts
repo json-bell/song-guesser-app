@@ -27,6 +27,16 @@ describe("parseNewGameConfig", () => {
   });
 });
 
+describe("newGameUrl with a song", () => {
+  it("fills in the song and the difficulty", () => {
+    const url = new URL(newGameUrl(PRESETS.Hard, 15), "http://localhost");
+    expect(parseNewGameConfig(Object.fromEntries(url.searchParams))).toEqual({
+      songId: 15,
+      difficulty: PRESETS.Hard,
+    });
+  });
+});
+
 describe("cleanSongIdInput", () => {
   it.each([
     ["42", "42"],

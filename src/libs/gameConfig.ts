@@ -18,9 +18,10 @@ export function gameUrl({ songId, difficulty }: GameConfig): string {
   return `/game/${songId}?${difficultyQuery(difficulty)}`;
 }
 
-/** Keeps the difficulty just played, but not the song. */
-export function newGameUrl(difficulty: Difficulty): string {
-  return `/new-game?${difficultyQuery(difficulty)}`;
+/** Without a song ID, the form starts on a random song. */
+export function newGameUrl(difficulty: Difficulty, songId?: number): string {
+  const song = songId === undefined ? "" : `songId=${songId}&`;
+  return `/new-game?${song}${difficultyQuery(difficulty)}`;
 }
 
 const MAX_SONG_ID_DIGITS = 9;
