@@ -20,7 +20,7 @@ const GameBoard = ({ song, difficulty, words, highlights }: GameBoardProps) => (
         hintAt: difficulty.title_threshold,
         revealAt: difficulty.title_reveal_threshold,
       }}
-      className="text-3xl font-bold mt-8 mb-6"
+      className="text-3xl font-bold mt-8 mb-6 pb-4 border-b border-border"
     />
     <HiddenTokens
       tokens={song.tokens}
