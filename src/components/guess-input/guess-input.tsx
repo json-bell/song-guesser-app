@@ -63,7 +63,10 @@ const GuessInput = ({
             onClick={() => setPin(isPinned ? "off" : "on")}
             className="shrink-0 grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 text-lg cursor-pointer"
           >
-            <PinIcon isFilled={isPinned} />
+            <PinIcon
+              isFilled={isPinned}
+              className={isPinned ? "text-accent" : ""}
+            />
           </button>
         </div>
       </div>
