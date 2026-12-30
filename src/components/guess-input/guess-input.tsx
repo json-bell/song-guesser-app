@@ -35,17 +35,17 @@ const GuessInput = ({
       }}
       className={`flex flex-wrap items-center gap-2 ${isPinned ? "sticky top-0 z-10" : ""} ${className ?? ""}`}
     >
-      {/* Kept on one line: the box narrows on a small phone. */}
-      <div className="flex items-center gap-2 max-w-full">
-        <TextInput
-          size="md"
-          placeholder="Guess a word"
-          aria-label="Guess a word"
-          autoComplete="off"
-          value={inputValue}
-          onChange={setInputValue}
-          className="min-w-0"
-        />
+      <TextInput
+        size="md"
+        placeholder="Guess a word"
+        aria-label="Guess a word"
+        autoComplete="off"
+        value={inputValue}
+        onChange={setInputValue}
+        className="max-w-full"
+      />
+      {/* Together, so on a small phone both move to a second line. */}
+      <div className="flex items-center gap-2">
         <button
           type="submit"
           disabled={isDisabled}
