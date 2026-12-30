@@ -1,16 +1,6 @@
 import { Dimming, HintColours } from "./displaySettings";
 
 // Hint closeness (ticket 009): a hinted word's text colour from its best similarity.
-// Each scale blends two theme tokens, so it works in light and dark. They're blended by hue
-// (oklch), the short way round the colour wheel: straight across turns brown or grey halfway.
-const SCALES: Record<HintColours, { farthest: string; closest: string }> = {
-  // Through amber.
-  "red-green": { farthest: "--hint-red", closest: "--hint-green" },
-  // Through pink. Its ends stay apart with red-green colour blindness.
-  "orange-purple": { farthest: "--hint-orange", closest: "--hint-purple" },
-  grey: { farthest: "--hint-far", closest: "--hint-near" },
-};
-
 // The farthest hints' opacity. It rises to 1 for the closest.
 const FARTHEST_OPACITY: Record<Dimming, number> = {
   off: 1,
@@ -44,11 +34,11 @@ export function positionInRange(
 /** `position` is 0 for the farthest hints and 1 for the closest. */
 export function closenessColour(
   position: number,
-  hintColours: HintColours,
+  { far, close }: HintColours,
   dimming: Dimming,
 ): string {
-  const { farthest, closest } = SCALES[hintColours];
-  const colour = `color-mix(in oklch, var(${closest}) ${toPercent(position)}, var(${farthest}))`;
+  // By hue, the short way round the colour wheel: straight across turns brown or grey halfway.
+  const colour = `color-mix(in oklch, var(--close-${close}) ${toPercent(position)}, var(--far-${far}))`;
   const farthestOpacity = FARTHEST_OPACITY[dimming];
   const opacity = farthestOpacity + (1 - farthestOpacity) * position;
   return opacity === 1

@@ -23,7 +23,7 @@ const SAMPLE: SamplePart[] = [
   { text: ",\n" },
   { len: 3, hint: ["you", 0.33] },
   { text: "'" },
-  { len: 1, hint: ["re", 0.36] },
+  { word: "s" },
   { len: 5, hint: ["sad", 0.5] },
 ];
 

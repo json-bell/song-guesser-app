@@ -5,17 +5,29 @@ import {
   HintRange,
   positionInRange,
 } from "@/libs/closenessColour";
-import { DIMMING, HINT_COLOURS } from "@/libs/displaySettings";
+import {
+  DIMMING,
+  HINT_MARK,
+  REVEAL_COLOUR,
+  REVEAL_MARK,
+} from "@/libs/displaySettings";
 import { LayoutToken, WordState } from "@/libs/gameTypes";
 import { Highlight } from "@/libs/guessResults";
+import {
+  alreadyFoundColour,
+  HINT_MARK_CLASSES,
+  REVEAL_MARK_CLASSES,
+  revealColour,
+} from "@/libs/marks";
 import { splitIntoLines } from "@/libs/tokenLines";
+import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
-import { Fragment } from "react";
+import { CSSProperties, Fragment } from "react";
 
 type HiddenTokensProps = {
   tokens: LayoutToken[];
   words: Record<number, WordState>;
-  // Words to outline, by token id.
+  // Words to mark, by token id.
   highlights: Record<number, Highlight>;
   // The game's hint and reveal thresholds for these tokens, which the hint colours span.
   hintRange: HintRange;
@@ -65,23 +77,16 @@ type WordProps = {
   hintRange: HintRange;
 };
 
-// Outlines take no space, so text never moves. Each differs by more than its colour, and
-// gives way to the browser's focus ring. The settings can turn them off (a width of 0).
-const OUTLINES: Record<Highlight, string> = {
-  revealed:
-    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-mark-revealed",
-  hinted:
-    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-dashed not-focus-visible:outline-mark-hinted",
-  alreadyFound:
-    "not-focus-visible:outline-(length:--mark-outline-width) not-focus-visible:outline-dotted not-focus-visible:outline-mark-already-found",
-};
-
-// Shorter than a row of text, so boxes and their outlines don't touch the rows around them.
+// Shorter than a row of text, so boxes and their marks don't touch the rows around them.
 const BOX = "rounded-[4px] leading-snug";
 const PADDING = "p-1";
 
 // Every layer of an unrevealed word shares the button's single grid cell.
 const CELL = `col-start-1 row-start-1 ${PADDING}`;
+
+function markStyle(colour: string): CSSProperties {
+  return { "--mark": colour } as CSSProperties;
+}
 
 type WordDisplay = "hidden" | "hinted" | "revealed";
 
@@ -94,26 +99,44 @@ function wordDisplay(word: WordState): WordDisplay {
 // close it is), then the word itself once revealed. Hovering an unrevealed word shows its
 // length.
 export const Word = ({ word, highlight, hintRange }: WordProps) => {
-  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const hintColours = useHintColours();
   const [dimming] = useStoredChoice(DIMMING);
   const display = wordDisplay(word);
-  const outline = highlight ? OUTLINES[highlight] : "";
+  const [revealMark] = useStoredChoice(REVEAL_MARK);
+  const [reveal] = useStoredChoice(REVEAL_COLOUR);
+  const [hintMark] = useStoredChoice(HINT_MARK);
 
   if (display === "revealed") {
+    const alreadyFound = highlight === "alreadyFound";
+    const mark = highlight
+      ? REVEAL_MARK_CLASSES[revealMark][
+          alreadyFound ? "alreadyFound" : "revealed"
+        ]
+      : "";
     // The same padding as a blank, so revealing a word doesn't shift the line.
     return (
-      <button className={`${BOX} ${PADDING} ${outline}`}>
+      <button
+        className={`${BOX} ${PADDING} ${mark}`}
+        style={markStyle(
+          alreadyFound ? alreadyFoundColour(reveal) : revealColour(reveal),
+        )}
+      >
         {word.closestGuess}
       </button>
     );
   }
+
+  const position = positionInRange(word.similarity, hintRange);
+  const mark = HINT_MARK_CLASSES[highlight ? hintMark : "off"];
 
   // One grid cell holding everything, stacked and centred. The blank is always there (invisible
   // under a hint), so a guess shorter than the word doesn't narrow it; a longer one still
   // widens it. Padding sits on each layer so the length overlay covers the whole button.
   return (
     <button
-      className={`group inline-grid place-items-center bg-surface-raised ${BOX} ${outline}`}
+      className={`group inline-grid place-items-center bg-surface-raised ${BOX} ${mark.box}`}
+      // The word's own colour, undimmed so far hints' marks still show.
+      style={markStyle(closenessColour(position, hintColours, "off"))}
     >
       <span
         aria-hidden={display === "hinted"}
@@ -123,14 +146,8 @@ export const Word = ({ word, highlight, hintRange }: WordProps) => {
       </span>
       {display === "hinted" && (
         <span
-          className={CELL}
-          style={{
-            color: closenessColour(
-              positionInRange(word.similarity, hintRange),
-              hintColours,
-              dimming,
-            ),
-          }}
+          className={`${CELL} ${mark.guess}`}
+          style={{ color: closenessColour(position, hintColours, dimming) }}
         >
           {word.closestGuess}
         </span>

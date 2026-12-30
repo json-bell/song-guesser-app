@@ -1,36 +1,41 @@
 "use client";
 
 import {
-  applyDisplayAttributes,
+  applyTheme,
+  CLOSE_COLOUR,
+  Colour,
   Dimming,
   DIMMING,
-  HINT_COLOURS,
-  HintColours,
-  Outlines,
-  OUTLINES,
+  DISPLAY_CHOICES,
+  FAR_COLOUR,
+  HINT_MARK,
+  HintMark,
+  REVEAL_COLOUR,
+  REVEAL_MARK,
+  RevealMark,
   Theme,
   THEME,
 } from "@/libs/displaySettings";
-import { StoredChoice, subscribeToChoices } from "@/libs/storedChoice";
+import {
+  resetChoices,
+  StoredChoice,
+  subscribeToChoices,
+} from "@/libs/storedChoice";
+import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
 import Link from "next/link";
 import { useEffect } from "react";
+import ColourDots from "../colour-dots/colour-dots";
 import MenuIcon from "../icons/menu-icon";
 import Modal, { ModalRef } from "../modal/modal";
 import RadioButtons, { RadioOption } from "../radio-buttons/radio-buttons";
 import SettingsSample from "./settings-sample";
-import { HintStrip, OutlineSwatch } from "./swatches";
+import { HintStrip } from "./swatches";
 
 const THEME_OPTIONS: RadioOption<Theme>[] = [
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
   { value: "system", label: "Match system" },
-];
-
-const HINT_COLOUR_LABELS: { value: HintColours; label: string }[] = [
-  { value: "red-green", label: "Red to green" },
-  { value: "orange-purple", label: "Orange to purple" },
-  { value: "grey", label: "Grey" },
 ];
 
 const DIMMING_LABELS: { value: Dimming; label: string }[] = [
@@ -39,27 +44,16 @@ const DIMMING_LABELS: { value: Dimming; label: string }[] = [
   { value: "strong", label: "Strong" },
 ];
 
-const OUTLINE_OPTIONS: RadioOption<Outlines>[] = [
-  {
-    value: "green-purple",
-    label: "Green and purple",
-    swatch: <OutlineSwatch outlines="green-purple" />,
-  },
-  {
-    value: "blue-orange",
-    label: "Blue and orange",
-    swatch: <OutlineSwatch outlines="blue-orange" />,
-  },
-  {
-    value: "purple-yellow",
-    label: "Purple and yellow",
-    swatch: <OutlineSwatch outlines="purple-yellow" />,
-  },
-  {
-    value: "teal-pink",
-    label: "Teal and pink",
-    swatch: <OutlineSwatch outlines="teal-pink" />,
-  },
+const REVEAL_MARK_OPTIONS: RadioOption<RevealMark>[] = [
+  { value: "underline", label: "Underline" },
+  { value: "outline", label: "Outline" },
+  { value: "tint", label: "Tint" },
+  { value: "off", label: "Off" },
+];
+
+const HINT_MARK_OPTIONS: RadioOption<HintMark>[] = [
+  { value: "underline", label: "Underline" },
+  { value: "outline", label: "Outline" },
   { value: "off", label: "Off" },
 ];
 
@@ -89,8 +83,30 @@ const Setting = <Value extends string>({
   );
 };
 
+type ColourSettingProps = {
+  choice: StoredChoice<Colour>;
+  legend: string;
+  strength: "far" | "close";
+};
+
+const ColourSetting = ({ choice, legend, strength }: ColourSettingProps) => {
+  const [value, setValue] = useStoredChoice(choice);
+  return (
+    <fieldset className="flex items-center gap-2 sm:gap-3">
+      {/* Floated, as a legend otherwise can't sit beside its options. */}
+      <legend className="float-left w-22 shrink-0">{legend}</legend>
+      <ColourDots
+        name={choice.key}
+        strength={strength}
+        value={value}
+        onChange={setValue}
+      />
+    </fieldset>
+  );
+};
+
 const SECTION_TITLE = "text-lg font-bold";
-const NAV_BUTTON =
+const MENU_BUTTON =
   "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
 
 type SettingsMenuProps = {
@@ -100,11 +116,11 @@ type SettingsMenuProps = {
 
 // The burger button and the menu it opens.
 const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
-  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const hintColours = useHintColours();
   const [dimming] = useStoredChoice(DIMMING);
 
-  // Theme and outlines live on <html>, outside React. The script in layout.tsx sets them on load.
-  useEffect(() => subscribeToChoices(applyDisplayAttributes), []);
+  // The theme lives on <html>, outside React. The script in layout.tsx sets it on load.
+  useEffect(() => subscribeToChoices(applyTheme), []);
 
   return (
     <>
@@ -124,18 +140,22 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           <Link
             href="/new-game"
             onClick={() => dialogRef.current?.close()}
-            className={NAV_BUTTON}
+            className={MENU_BUTTON}
           >
             New game
           </Link>
           <Link
             href="/past-games"
             onClick={() => dialogRef.current?.close()}
-            className={NAV_BUTTON}
+            className={MENU_BUTTON}
           >
             Past games
           </Link>
-          <button type="button" onClick={onViewTutorial} className={NAV_BUTTON}>
+          <button
+            type="button"
+            onClick={onViewTutorial}
+            className={MENU_BUTTON}
+          >
             View tutorial
           </button>
         </nav>
@@ -148,13 +168,16 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           legend="Light or dark:"
           options={THEME_OPTIONS}
         />
-        <Setting
-          choice={HINT_COLOURS}
-          legend="Hint colours, far to close:"
-          options={HINT_COLOUR_LABELS.map((option) => ({
-            ...option,
-            swatch: <HintStrip hintColours={option.value} dimming={dimming} />,
-          }))}
+        <ColourSetting choice={FAR_COLOUR} legend="Far hints:" strength="far" />
+        <ColourSetting
+          choice={CLOSE_COLOUR}
+          legend="Close hints:"
+          strength="close"
+        />
+        <ColourSetting
+          choice={REVEAL_COLOUR}
+          legend="Reveals:"
+          strength="close"
         />
         <Setting
           choice={DIMMING}
@@ -167,10 +190,31 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           }))}
         />
         <Setting
-          choice={OUTLINES}
-          legend="Outlines (revealed, hinted, already found):"
-          options={OUTLINE_OPTIONS}
+          choice={REVEAL_MARK}
+          legend="Mark reveals with:"
+          options={REVEAL_MARK_OPTIONS}
         />
+        <Setting
+          choice={HINT_MARK}
+          legend="Mark hints with:"
+          options={HINT_MARK_OPTIONS}
+        />
+        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="border-2 border-accent bg-accent text-accent-contrast rounded-[8px] px-3 py-1 cursor-pointer"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => resetChoices(DISPLAY_CHOICES)}
+            className={MENU_BUTTON}
+          >
+            Reset default theme
+          </button>
+        </div>
       </Modal>
     </>
   );

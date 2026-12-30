@@ -8,18 +8,20 @@ import { gameUrl, newGameUrl } from "@/libs/gameConfig";
 import { resumeSavedGame, SavedGame } from "@/libs/savedGames";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-type PastGameProps = { game: SavedGame };
+type PastGameProps = {
+  game: SavedGame;
+  isTitleShown: boolean;
+  onToggleTitle: () => void;
+};
 
 const BUTTON =
   "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
 
 // Pieces that wrap, so a row spreads out on a wide screen and stacks on a phone. The title is
 // blanks until asked for, in case the player wants to try the song again.
-const PastGame = ({ game }: PastGameProps) => {
+const PastGame = ({ game, isTitleShown, onToggleTitle }: PastGameProps) => {
   const router = useRouter();
-  const [isTitleShown, setIsTitleShown] = useState(false);
   const { songId, difficulty, songChoice, counts, title } = game;
   const difficultyName = getDifficultyName(difficulty);
 
@@ -51,11 +53,7 @@ const PastGame = ({ game }: PastGameProps) => {
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setIsTitleShown((isShown) => !isShown)}
-          className={BUTTON}
-        >
+        <button type="button" onClick={onToggleTitle} className={BUTTON}>
           {isTitleShown ? "Hide title" : "Show title"}
         </button>
         <button

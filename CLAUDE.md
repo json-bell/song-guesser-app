@@ -20,7 +20,7 @@ closest guess and best similarity per word — **all game state lives here**; th
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds). API response types: `src/libs/gameTypes.ts`.
 - Every page has `site-header/` (app name + API status + `settings-menu/`: the menu modal, for the theme, hint
-  colours, dimming and outline colours; the options and defaults are in `src/libs/displaySettings.ts`). It also
+  colours, dimming and how words are marked; the options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
 - **Saved games:** `src/libs/savedGames.ts` keeps one `localStorage` entry per attempt. A game's link opens the attempt with the
   newest `updatedAt`. Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:

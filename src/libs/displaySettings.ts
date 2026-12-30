@@ -1,43 +1,74 @@
 import { ChoiceValue, readChoice, storedChoice } from "./storedChoice";
 
-// How the game looks (tickets 007 and 029): the options, then the default.
+// How the game looks (tickets 007, 029 and 034): the options, then the default.
 export const THEME = storedChoice(
   "swiftle-theme",
   ["dark", "light", "system"],
   "dark",
 );
-export const HINT_COLOURS = storedChoice(
-  "swiftle-hint-colours",
-  ["red-green", "orange-purple", "grey"],
-  "red-green",
+
+export const COLOURS = [
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+  "grey",
+] as const;
+// Hints blend from the far colour to the close one. They can be the same.
+export const FAR_COLOUR = storedChoice("swiftle-far-colour", COLOURS, "red");
+export const CLOSE_COLOUR = storedChoice(
+  "swiftle-close-colour",
+  COLOURS,
+  "green",
+);
+export const REVEAL_COLOUR = storedChoice(
+  "swiftle-reveal-colour",
+  COLOURS,
+  "blue",
 );
 export const DIMMING = storedChoice(
   "swiftle-dimming",
   ["off", "weak", "strong"],
   "weak",
 );
-export const OUTLINES = storedChoice(
-  "swiftle-outlines",
-  ["green-purple", "blue-orange", "purple-yellow", "teal-pink", "off"],
-  "green-purple",
+// How the words the shown guess affected stand out. No tint for hints: coloured text on a
+// coloured box is hard to read.
+export const REVEAL_MARK = storedChoice(
+  "swiftle-reveal-mark",
+  ["underline", "outline", "tint", "off"],
+  "underline",
+);
+export const HINT_MARK = storedChoice(
+  "swiftle-hint-mark",
+  ["underline", "outline", "off"],
+  "underline",
 );
 
-export type Theme = ChoiceValue<typeof THEME>;
-export type HintColours = ChoiceValue<typeof HINT_COLOURS>;
-export type Dimming = ChoiceValue<typeof DIMMING>;
-export type Outlines = ChoiceValue<typeof OUTLINES>;
+// Everything above, for resetting them together.
+export const DISPLAY_CHOICES = [
+  THEME,
+  FAR_COLOUR,
+  CLOSE_COLOUR,
+  REVEAL_COLOUR,
+  DIMMING,
+  REVEAL_MARK,
+  HINT_MARK,
+];
 
-// These two are data attributes on <html>, which globals.css turns into colours. layout.tsx
-// renders their defaults. Hint colours are set per word, in closenessColour.ts.
-export function applyDisplayAttributes() {
-  const { dataset } = document.documentElement;
-  dataset.theme = readChoice(THEME);
-  dataset.outlines = readChoice(OUTLINES);
+export type Theme = ChoiceValue<typeof THEME>;
+export type Colour = (typeof COLOURS)[number];
+export type HintColours = { far: Colour; close: Colour };
+export type Dimming = ChoiceValue<typeof DIMMING>;
+export type RevealMark = ChoiceValue<typeof REVEAL_MARK>;
+export type HintMark = ChoiceValue<typeof HINT_MARK>;
+
+// A data attribute on <html>, which globals.css turns into colours. layout.tsx renders the
+// default. The other settings are applied per word, in closenessColour.ts and marks.ts.
+export function applyTheme() {
+  document.documentElement.dataset.theme = readChoice(THEME);
 }
 
-// Inlined in <head> so the saved attributes apply before the first paint (no flash). Anything
-// that isn't an option is ignored, leaving the default.
-export const DISPLAY_INIT_SCRIPT = `try{${JSON.stringify([
-  ["theme", THEME.key, THEME.options],
-  ["outlines", OUTLINES.key, OUTLINES.options],
-])}.forEach(function(s){var v=localStorage.getItem(s[1]);if(s[2].indexOf(v)>=0)document.documentElement.dataset[s[0]]=v})}catch(e){}`;
+// Inlined in <head> so the saved theme applies before the first paint (no flash). Anything that
+// isn't an option is ignored, leaving the default.
+export const THEME_INIT_SCRIPT = `try{var v=localStorage.getItem(${JSON.stringify(THEME.key)});if(${JSON.stringify(THEME.options)}.indexOf(v)>=0)document.documentElement.dataset.theme=v}catch(e){}`;

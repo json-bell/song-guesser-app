@@ -22,18 +22,18 @@ describe("positionInRange", () => {
 });
 
 describe("closenessColour", () => {
-  it("blends from the farthest colour to the closest", () => {
-    expect(closenessColour(0.25, "red-green", "off")).toBe(
-      "color-mix(in oklch, var(--hint-green) 25%, var(--hint-red))",
+  it("blends from the far colour to the close one", () => {
+    expect(closenessColour(0.25, { far: "red", close: "green" }, "off")).toBe(
+      "color-mix(in oklch, var(--close-green) 25%, var(--far-red))",
     );
-    expect(closenessColour(1, "orange-purple", "off")).toBe(
-      "color-mix(in oklch, var(--hint-purple) 100%, var(--hint-orange))",
+    expect(closenessColour(1, { far: "blue", close: "blue" }, "off")).toBe(
+      "color-mix(in oklch, var(--close-blue) 100%, var(--far-blue))",
     );
   });
 
   it("fades far hints most, and leaves the closest at full strength", () => {
     const fadeOf = (position: number) =>
-      closenessColour(position, "red-green", "strong").match(
+      closenessColour(position, { far: "red", close: "green" }, "strong").match(
         / (\d+%), transparent/,
       )?.[1];
     expect(fadeOf(0)).toBe("50%");

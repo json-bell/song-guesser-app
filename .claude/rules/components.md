@@ -18,7 +18,7 @@ paths:
   doesn't deduplicate.
 - What a guess counts for is what it accounts for on the board **now** (`getGuessEffect`): the
   words it revealed, the hints it still holds, and the ones "already found" by an earlier guess. The
-  summary, the past guesses and the outlines on words all use it, so counts and outlines match.
+  summary, the past guesses and the marks on words all use it, so counts and marks match.
 - Game **config** (song id + `Difficulty` thresholds) lives in the URL
   (`/game/<id>?<thresholds>`), built and parsed only via `src/libs/gameConfig.ts`. It's fixed
   for the whole game: every guess sends the same thresholds. A different config is a new URL,
@@ -26,7 +26,7 @@ paths:
 - Guessing: `parseGuess` (`src/libs/guess.ts`) turns typed text into pieces (`can't` →
   `can`, `'t`), or `empty` (ignored) / `invalid` (a message, nothing sent); one request per new piece, sent together. A guess counts only if every piece
   succeeds; past guesses record the pieces sent, and each counts as a guess. Repeating a guess
-  sends nothing and shows its summary and outlines again.
+  sends nothing and shows its summary and marks again.
 - Rendering tokens: formatting tokens render their content verbatim; spaces are _not_ sent, so
   insert one between two adjacent word tokens. `splitIntoLines` (`src/libs/tokenLines.ts`) does that
   and splits the song's lines, spaced further apart than the rows of a wrapped line. Lyrics use `font-mono` and `pre-wrap` so
@@ -37,10 +37,11 @@ paths:
 - Never render or log hidden lyric text the API didn't reveal.
 - Styling: Tailwind utility classes (v4); `globals.css` holds only base/theme styles.
 - Text and number entry use `TextInput` / `NumberSlider`, not a bare `<input>`. One choice out of a few
-  uses `RadioButtons`, inside a `<fieldset>` with a `<legend>`.
+  uses `RadioButtons`, or `ColourDots` for a colour, inside a `<fieldset>` with a `<legend>`.
 - Colours: semantic tokens only (`bg-bg`, `bg-surface`, `bg-surface-raised`, `border-border`,
   `text-muted`, `text-accent`, `bg-accent` + `text-accent-contrast`, `success` / `warning` /
-  `danger`, and `mark-revealed` / `mark-hinted` / `mark-already-found` for what a guess did). No hex, no `[#…]`, no palette steps; Tailwind's default palette is switched off.
-  The `mark-*` colours come from the outline set chosen in settings (`data-outlines`).
+  `danger`). No hex, no `[#…]`, no palette steps; Tailwind's default palette is switched off.
+  The colours a player picks (`--far-*`, `--close-*`) are set per word, only through `closenessColour.ts` and
+  `marks.ts`. A new one goes in `COLOURS` (`displaySettings.ts`) and needs both tokens in every theme block.
   New roles get a semantic token with a light and a dark value (keep both dark blocks in
   `globals.css` identical), then `npm run check:contrast`.
