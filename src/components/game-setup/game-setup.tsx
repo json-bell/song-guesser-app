@@ -6,7 +6,12 @@ import {
   describeSongFailure,
   toRequestFailure,
 } from "@/libs/apiErrors";
-import { getDifficultyName, PRESET_NAMES, PRESETS } from "@/libs/difficulty";
+import {
+  describeThresholds,
+  getDifficultyName,
+  PRESET_NAMES,
+  PRESETS,
+} from "@/libs/difficulty";
 import {
   cleanSongIdInput,
   dailyUrl,
@@ -20,7 +25,6 @@ import { useTodaysGames } from "@/libs/useSavedGames";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import PadlockIcon from "../icons/padlock-icon";
 import Loading from "../loading/loading";
 import NumberSlider from "../number-slider/number-slider";
 import RadioButtons from "../radio-buttons/radio-buttons";
@@ -181,35 +185,29 @@ const GameSetup = ({ initialConfig, isDailyOnly = false }: GameSetupProps) => {
             if (option !== "Custom") setDifficulty(PRESETS[option]);
           }}
         />
-        {/* Disabling the fieldset disables every input in it. */}
-        <fieldset
-          disabled={!isCustom}
-          className="border-2 border-border bg-surface p-[8px] rounded-[8px] disabled:bg-transparent disabled:text-muted"
-        >
-          <legend className="px-1">
-            {isCustom ? (
-              "Difficulty details"
-            ) : (
-              <>
-                <PadlockIcon className="mr-1 align-[-0.125em]" />
-                Difficulty details (select Custom to edit)
-              </>
-            )}
-          </legend>
-          {SLIDERS.map(({ key, label }) => (
-            <NumberSlider
-              key={key}
-              label={label}
-              value={difficulty[key]}
-              onChange={(value) =>
-                setDifficulty((curr) => ({ ...curr, [key]: value }))
-              }
-            />
-          ))}
-          <p className="text-sm text-muted mt-2">
-            A hint threshold of 1 turns hints off.
+        {isCustom ? (
+          <fieldset className="border-2 border-border bg-surface p-[8px] rounded-[8px]">
+            <legend className="px-1">Difficulty details</legend>
+            {SLIDERS.map(({ key, label }) => (
+              <NumberSlider
+                key={key}
+                label={label}
+                value={difficulty[key]}
+                onChange={(value) =>
+                  setDifficulty((curr) => ({ ...curr, [key]: value }))
+                }
+              />
+            ))}
+            <p className="text-sm text-muted mt-2">
+              A hint threshold of 1 turns hints off.
+            </p>
+          </fieldset>
+        ) : (
+          <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+            <span>Hint / reveal at: {describeThresholds(difficulty)}</span>
+            <span>Select Custom to edit</span>
           </p>
-        </fieldset>
+        )}
       </fieldset>
       {isDailyOnly && songErrorMessage}
       <button
