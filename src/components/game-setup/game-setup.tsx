@@ -8,6 +8,7 @@ import {
 import { getDifficultyName, PRESET_NAMES, PRESETS } from "@/libs/difficulty";
 import { cleanSongIdInput, gameUrl, NewGameConfig } from "@/libs/gameConfig";
 import { Difficulty } from "@/libs/gameTypes";
+import { createSavedGame, SongChoice } from "@/libs/savedGames";
 import { fetchRandomSongId, fetchSong } from "@/libs/songs";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -28,11 +29,9 @@ const SLIDERS: { key: keyof Difficulty; label: string }[] = [
   { key: "title_reveal_threshold", label: "Title: reveal when ≥" },
 ];
 
-type SongChoice = "random" | "id";
-
 const SONG_OPTIONS: { value: SongChoice; label: string }[] = [
   { value: "random", label: "Random" },
-  { value: "id", label: "Choose ID" },
+  { value: "specific", label: "Choose ID" },
 ];
 
 const DIFFICULTY_OPTIONS = ([...PRESET_NAMES, "Custom"] as const).map(
@@ -44,7 +43,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
   const router = useRouter();
   const songErrorId = useId();
   const [songChoice, setSongChoice] = useState<SongChoice>(
-    initialConfig.songId === null ? "random" : "id",
+    initialConfig.songId === null ? "random" : "specific",
   );
   const [songIdInput, setSongIdInput] = useState(
     `${initialConfig.songId ?? ""}`,
@@ -64,25 +63,26 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
 
   // The song is settled before leaving the form, so a problem shows here, next to the choice.
   async function startGame() {
-    if (songChoice === "id" && songIdInput === "") {
+    if (songChoice === "specific" && songIdInput === "") {
       setSongError("Enter a song ID.");
       return;
     }
 
-    const chosenId = songChoice === "id" ? Number(songIdInput) : null;
+    let songId = songChoice === "specific" ? Number(songIdInput) : null;
     setSongError(null);
     setIsStarting(true);
     try {
-      const songId = chosenId ?? (await fetchRandomSongId());
-      if (chosenId !== null) await fetchSong(chosenId);
+      songId ??= await fetchRandomSongId();
+      const config = { songId, difficulty };
+      createSavedGame(config, songChoice, await fetchSong(songId));
       // Stays "starting" until the game page replaces the form.
-      router.push(gameUrl({ songId, difficulty }));
+      router.push(gameUrl(config));
     } catch (reason) {
       const failure = toRequestFailure(reason);
       setSongError(
-        chosenId === null
+        songId === null
           ? describeRandomSongFailure(failure)
-          : describeSongFailure(chosenId, failure),
+          : describeSongFailure(songId, failure),
       );
       setIsStarting(false);
     }
@@ -108,7 +108,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
             setSongError(null);
           }}
         />
-        {songChoice === "id" && (
+        {songChoice === "specific" && (
           <label className="flex gap-2 items-center">
             Song ID
             <TextInput

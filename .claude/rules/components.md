@@ -11,8 +11,8 @@ paths:
   `apiClient` — don't call `fetch`/`axios` with hardcoded URLs.
 - Response types must mirror `../song-guesser-api/docs/api-contract.md` exactly (snake_case
   fields as sent). Map to camelCase UI types in one place if needed, not ad hoc.
-- Game state model: only the **layout** (from `/game/start`, immutable) and the guesses'
-  **responses**, in order, are stored. The board (per-word `closestGuess`, best `similarity`,
+- Game state model: only the **layout** (from `/game/start`, immutable), the **guesses** in order, and their
+  **responses** by guess are stored. A resumed guess may have no response yet, so go through `inOrder`, never the order they arrived. The board (per-word `closestGuess`, best `similarity`,
   `guessIsCorrect`, `foundBy`, keyed by the API's `token_id`) is replayed from them by
   `replayGuesses` (`src/libs/guessResults.ts`), keeping the max similarity per token, as the API
   doesn't deduplicate.
