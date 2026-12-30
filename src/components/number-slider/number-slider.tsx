@@ -9,6 +9,7 @@ type NumberSliderProps = {
   onChange: (value: number) => void;
   min?: number;
   max?: number;
+  // How far the slider moves at a time. The box takes any value, to two decimals.
   step?: number;
 };
 
@@ -23,7 +24,7 @@ const NumberSlider = ({
   onChange,
   min = 0,
   max = 1,
-  step = 0.01,
+  step = 0.05,
 }: NumberSliderProps) => {
   const id = useId();
   // What's typed while the box is focused; null shows the current value.
