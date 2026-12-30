@@ -5,8 +5,9 @@ import ApiBanner from "../api-status/api-banner";
 import ApiPill from "../api-status/api-pill";
 import { useApiStatus } from "../api-status/use-api-status";
 import { useRef } from "react";
+import NavLinks from "../nav-links/nav-links";
+import NavMenu from "../nav-menu/nav-menu";
 import SettingsMenu from "../settings-menu/settings-menu";
-import SiteNav from "../site-nav/site-nav";
 import Tutorial from "../tutorial/tutorial";
 
 // On every page, and stays mounted between them.
@@ -15,29 +16,33 @@ const SiteHeader = () => {
   const tutorialRef = useRef<HTMLDialogElement>(null);
   const { status, isSlow, isChecking, checkAgain } = useApiStatus();
 
+  const viewTutorial = () => tutorialRef.current?.showModal();
+
   return (
     <>
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 border-b border-border bg-surface">
+      <header className="relative flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border bg-surface">
         {/* Not "/", which only redirects here: that redirect breaks React's timing in development. */}
         <Link href="/new-game" className="text-lg font-bold">
           Swiftle
         </Link>
-        {/* On a phone the links take a row of their own, under the rest. */}
-        <SiteNav
-          onViewTutorial={() => tutorialRef.current?.showModal()}
-          className="order-last basis-full sm:order-none sm:basis-auto"
-        />
-        <div className="flex items-center gap-3 ml-auto">
-          <ApiPill status={status} />
+        <ApiPill status={status} />
+        <div className="flex items-center gap-2 sm:gap-5 ml-auto">
+          <nav className="hidden sm:flex gap-5">
+            <NavLinks
+              onViewTutorial={viewTutorial}
+              linkClassName="cursor-pointer hover:underline aria-[current=page]:underline"
+            />
+          </nav>
           <SettingsMenu dialogRef={settingsRef} />
-          <Tutorial
-            dialogRef={tutorialRef}
-            onChangeStyles={() => {
-              tutorialRef.current?.close();
-              settingsRef.current?.showModal();
-            }}
-          />
+          <NavMenu onViewTutorial={viewTutorial} className="sm:hidden" />
         </div>
+        <Tutorial
+          dialogRef={tutorialRef}
+          onChangeStyles={() => {
+            tutorialRef.current?.close();
+            settingsRef.current?.showModal();
+          }}
+        />
       </header>
       <ApiBanner
         status={status}

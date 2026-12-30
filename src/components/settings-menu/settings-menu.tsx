@@ -25,7 +25,7 @@ import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
 import { useEffect } from "react";
 import ColourDots from "../colour-dots/colour-dots";
-import MenuIcon from "../icons/menu-icon";
+import CogIcon from "../icons/cog-icon";
 import Modal, { ModalRef } from "../modal/modal";
 import RadioButtons, { RadioOption } from "../radio-buttons/radio-buttons";
 import SettingsSample from "./settings-sample";
@@ -108,7 +108,7 @@ type SettingsMenuProps = {
   dialogRef: ModalRef;
 };
 
-// The burger button and the theme settings it opens.
+// The cog button and the settings it opens.
 const SettingsMenu = ({ dialogRef }: SettingsMenuProps) => {
   const hintColours = useHintColours();
   const [dimming] = useStoredChoice(DIMMING);
@@ -120,15 +120,15 @@ const SettingsMenu = ({ dialogRef }: SettingsMenuProps) => {
     <>
       <button
         type="button"
-        aria-label="Theme"
-        title="Theme"
+        aria-label="Settings"
+        title="Settings"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
-        className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
+        className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 text-lg cursor-pointer"
       >
-        <MenuIcon />
+        <CogIcon />
       </button>
-      <Modal dialogRef={dialogRef} title="Theme" centreTitle>
+      <Modal dialogRef={dialogRef} title="Settings" centreTitle>
         <SettingsSample />
         <Setting
           choice={THEME}

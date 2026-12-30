@@ -10,33 +10,33 @@ type ApiPillProps = {
 
 const APPEARANCE: Record<
   ApiStatus,
-  { icon: ReactNode; description: string; className: string }
+  { icon: ReactNode; label: string; className: string }
 > = {
   loading: {
     icon: <Spinner />,
-    description: "loading",
+    label: "Connecting",
     className: "border-border text-muted",
   },
   connected: {
     icon: <TickIcon />,
-    description: "connected",
+    label: "Online",
     className: "border-success text-success",
   },
   failed: {
     icon: <CrossIcon />,
-    description: "not connected",
+    label: "Offline",
     className: "border-danger text-danger",
   },
 };
 
+// Whether the game's server is up. ApiBanner explains when it isn't.
 const ApiPill = ({ status }: ApiPillProps) => {
-  const { icon, description, className } = APPEARANCE[status];
+  const { icon, label, className } = APPEARANCE[status];
   return (
     <span
-      title={`API ${description}`}
       className={`inline-flex items-center gap-1 border rounded-full px-2 py-0.5 text-sm ${className}`}
     >
-      API<span className="sr-only"> {description}</span>
+      {label}
       {icon}
     </span>
   );

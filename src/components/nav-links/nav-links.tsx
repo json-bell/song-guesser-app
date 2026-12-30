@@ -5,51 +5,71 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-const LINK = "cursor-pointer hover:underline aria-[current=page]:underline";
+type NavLinksProps = {
+  onViewTutorial: () => void;
+  // When a link is followed.
+  onNavigate?: () => void;
+  linkClassName: string;
+};
 
-type NewGameLinkProps = { href: string };
+type NewGameLinkProps = Pick<NavLinksProps, "onNavigate" | "linkClassName"> & {
+  href?: string;
+};
 
-const NewGameLink = ({ href }: NewGameLinkProps) => (
+const NewGameLink = ({
+  href = "/new-game",
+  onNavigate,
+  linkClassName,
+}: NewGameLinkProps) => (
   <Link
     href={href}
+    onClick={onNavigate}
     aria-current={usePathname() === "/new-game" ? "page" : undefined}
-    className={LINK}
+    className={linkClassName}
   >
     New game
   </Link>
 );
 
 // From a game, the form starts on that game's difficulty.
-const NewGameLinkFromPage = () => {
+const NewGameLinkFromPage = (props: NewGameLinkProps) => {
   const isGame = usePathname().startsWith("/game/");
   const searchParams = useSearchParams();
-  if (!isGame) return <NewGameLink href="/new-game" />;
+  if (!isGame) return <NewGameLink {...props} />;
   const { difficulty } = parseNewGameConfig(Object.fromEntries(searchParams));
-  return <NewGameLink href={newGameUrl(difficulty)} />;
+  return <NewGameLink {...props} href={newGameUrl(difficulty)} />;
 };
 
-type SiteNavProps = {
-  onViewTutorial: () => void;
-  className?: string;
-};
-
-const SiteNav = ({ onViewTutorial, className = "" }: SiteNavProps) => (
-  <nav className={`flex gap-5 ${className}`}>
+// The site's pages, for a <nav>. In the header on a wide screen, and in its menu on a phone.
+const NavLinks = ({
+  onViewTutorial,
+  onNavigate,
+  linkClassName,
+}: NavLinksProps) => (
+  <>
     {/* The build can't know a page's search params, so it renders the plain link. */}
-    <Suspense fallback={<NewGameLink href="/new-game" />}>
-      <NewGameLinkFromPage />
+    <Suspense
+      fallback={
+        <NewGameLink onNavigate={onNavigate} linkClassName={linkClassName} />
+      }
+    >
+      <NewGameLinkFromPage
+        onNavigate={onNavigate}
+        linkClassName={linkClassName}
+      />
     </Suspense>
     <Link
       href="/past-games"
+      onClick={onNavigate}
       aria-current={usePathname() === "/past-games" ? "page" : undefined}
-      className={LINK}
+      className={linkClassName}
     >
       Past games
     </Link>
-    <button type="button" onClick={onViewTutorial} className={LINK}>
+    <button type="button" onClick={onViewTutorial} className={linkClassName}>
       Tutorial
     </button>
-  </nav>
+  </>
 );
 
-export default SiteNav;
+export default NavLinks;

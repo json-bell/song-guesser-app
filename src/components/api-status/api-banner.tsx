@@ -20,7 +20,7 @@ const ApiBanner = ({
   <div role="status">
     {status === "loading" && isSlow && (
       <p className="flex items-center justify-center gap-2 px-6 py-2 border-b border-border bg-surface-raised">
-        <Spinner /> Waking things up…
+        <Spinner /> Waking up the server. This can take up to a minute.
       </p>
     )}
     {status === "failed" && (
