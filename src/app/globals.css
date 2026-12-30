@@ -248,8 +248,10 @@
   --hint-red: oklch(0.55 0.16 25);
   --hint-green: oklch(0.475 0.16 145);
   --hint-yellow: oklch(0.55 0.115 95);
-  --hint-middle-blue: oklch(0.5 0.13 250);
   --hint-purple: oklch(0.4 0.2 300);
+  --hint-cold: oklch(0.56 0.13 250);
+  --hint-hot: oklch(0.45 0.18 25);
+  --hint-green-far: oklch(0.58 0.03 145);
   --hint-blue-far: oklch(0.58 0.03 245);
   --hint-blue-near: oklch(0.41 0.15 250);
   /* Behind an open dialog. */
@@ -277,8 +279,10 @@
   --hint-red: oklch(0.7 0.15 25);
   --hint-green: oklch(0.85 0.17 150);
   --hint-yellow: oklch(0.75 0.14 95);
-  --hint-middle-blue: oklch(0.76 0.12 240);
   --hint-purple: oklch(0.78 0.14 305);
+  --hint-cold: oklch(0.65 0.13 250);
+  --hint-hot: oklch(0.76 0.15 25);
+  --hint-green-far: oklch(0.6 0.03 150);
   --hint-blue-far: oklch(0.6 0.03 245);
   --hint-blue-near: oklch(0.82 0.13 235);
 }
@@ -305,8 +309,10 @@
     --hint-red: oklch(0.7 0.15 25);
     --hint-green: oklch(0.85 0.17 150);
     --hint-yellow: oklch(0.75 0.14 95);
-    --hint-middle-blue: oklch(0.76 0.12 240);
     --hint-purple: oklch(0.78 0.14 305);
+    --hint-cold: oklch(0.65 0.13 250);
+    --hint-hot: oklch(0.76 0.15 25);
+    --hint-green-far: oklch(0.6 0.03 150);
     --hint-blue-far: oklch(0.6 0.03 245);
     --hint-blue-near: oklch(0.82 0.13 235);
   }

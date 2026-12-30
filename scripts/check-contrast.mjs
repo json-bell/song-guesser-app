@@ -23,8 +23,10 @@ const FLOORS = [
   ["hint-red", "surface-raised", 3],
   ["hint-green", "surface-raised", 4.5],
   ["hint-yellow", "surface-raised", 3],
-  ["hint-middle-blue", "surface-raised", 3],
+  ["hint-cold", "surface-raised", 3],
+  ["hint-hot", "surface-raised", 4.5],
   ["hint-purple", "surface-raised", 4.5],
+  ["hint-green-far", "surface-raised", 3],
   ["hint-blue-far", "surface-raised", 3],
   ["hint-blue-near", "surface-raised", 4.5],
 ];

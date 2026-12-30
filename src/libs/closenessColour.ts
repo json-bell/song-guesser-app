@@ -1,26 +1,19 @@
 import { Dimming, HintColours } from "./displaySettings";
 
 // Hint closeness (ticket 009): a hinted word's text colour from its best similarity.
-// Each scale blends theme tokens, evenly spaced from the farthest hints to the closest, so it
-// works in light and dark.
-type Scale = {
-  tokens: string[];
-  // By hue (oklch) goes round the colour wheel the short way. Straight across (oklab) keeps to
-  // the colours between, but opposites turn grey halfway unless there's a middle token.
-  blend: "oklch" | "oklab";
-};
-
-const SCALES: Record<HintColours, Scale> = {
+// Each scale blends two theme tokens, so it works in light and dark. They blend by hue, the
+// short way round the colour wheel: straight across turns brown or grey halfway.
+const SCALES: Record<HintColours, { farthest: string; closest: string }> = {
   // Through amber.
-  "red-green": { tokens: ["--hint-red", "--hint-green"], blend: "oklch" },
-  // The middle is chosen, as either way round the wheel passes through red or a rainbow. Its
-  // ends stay apart with red-green colour blindness.
-  "yellow-purple": {
-    tokens: ["--hint-yellow", "--hint-middle-blue", "--hint-purple"],
-    blend: "oklab",
-  },
-  blue: { tokens: ["--hint-blue-far", "--hint-blue-near"], blend: "oklab" },
-  grey: { tokens: ["--hint-far", "--hint-near"], blend: "oklch" },
+  "red-green": { farthest: "--hint-red", closest: "--hint-green" },
+  // Cold to hot, through purple and pink.
+  "blue-red": { farthest: "--hint-cold", closest: "--hint-hot" },
+  // Through orange and pink.
+  "yellow-purple": { farthest: "--hint-yellow", closest: "--hint-purple" },
+  // One colour, faint to strong.
+  blue: { farthest: "--hint-blue-far", closest: "--hint-blue-near" },
+  green: { farthest: "--hint-green-far", closest: "--hint-green" },
+  grey: { farthest: "--hint-far", closest: "--hint-near" },
 };
 
 // The farthest hints' opacity. It rises to 1 for the closest.
@@ -59,12 +52,8 @@ export function closenessColour(
   hintColours: HintColours,
   dimming: Dimming,
 ): string {
-  const { tokens, blend } = SCALES[hintColours];
-  // The two tokens either side of the position, and how far it is between them.
-  const lastPair = tokens.length - 2;
-  const pair = Math.min(lastPair, Math.floor(position * (lastPair + 1)));
-  const fraction = position * (lastPair + 1) - pair;
-  const colour = `color-mix(in ${blend}, var(${tokens[pair + 1]}) ${toPercent(fraction)}, var(${tokens[pair]}))`;
+  const { farthest, closest } = SCALES[hintColours];
+  const colour = `color-mix(in oklch, var(${closest}) ${toPercent(position)}, var(${farthest}))`;
   const farthestOpacity = FARTHEST_OPACITY[dimming];
   const opacity = farthestOpacity + (1 - farthestOpacity) * position;
   return opacity === 1

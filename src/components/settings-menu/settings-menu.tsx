@@ -27,11 +27,26 @@ const THEME_OPTIONS: RadioOption<Theme>[] = [
   { value: "system", label: "Match system" },
 ];
 
-const HINT_COLOUR_LABELS: { value: HintColours; label: string }[] = [
-  { value: "red-green", label: "Red to green" },
-  { value: "yellow-purple", label: "Yellow to purple" },
-  { value: "blue", label: "Blue" },
-  { value: "grey", label: "Grey" },
+const HINT_COLOUR_GROUPS: {
+  legend: string;
+  options: { value: HintColours; label: string }[];
+}[] = [
+  {
+    legend: "Two colours",
+    options: [
+      { value: "red-green", label: "Red to green" },
+      { value: "blue-red", label: "Blue to red" },
+      { value: "yellow-purple", label: "Yellow to purple" },
+    ],
+  },
+  {
+    legend: "One colour",
+    options: [
+      { value: "blue", label: "Blue" },
+      { value: "green", label: "Green" },
+      { value: "grey", label: "Grey" },
+    ],
+  },
 ];
 
 const DIMMING_LABELS: { value: Dimming; label: string }[] = [
@@ -101,7 +116,7 @@ type SettingsMenuProps = {
 
 // The burger button and the menu it opens.
 const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
-  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const [hintColours, setHintColours] = useStoredChoice(HINT_COLOURS);
   const [dimming] = useStoredChoice(DIMMING);
 
   // Theme and outlines live on <html>, outside React. The script in layout.tsx sets them on load.
@@ -149,14 +164,26 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           legend="Light or dark:"
           options={THEME_OPTIONS}
         />
-        <Setting
-          choice={HINT_COLOURS}
-          legend="Hint colours, far to close:"
-          options={HINT_COLOUR_LABELS.map((option) => ({
-            ...option,
-            swatch: <HintStrip hintColours={option.value} dimming={dimming} />,
-          }))}
-        />
+        <fieldset>
+          <legend>Hint colours, far to close:</legend>
+          {/* The groups share a name, so only one radio across them is selected. */}
+          {HINT_COLOUR_GROUPS.map(({ legend, options }) => (
+            <fieldset key={legend} className="mt-1">
+              <legend className="text-sm text-muted">{legend}</legend>
+              <RadioButtons
+                name={HINT_COLOURS.key}
+                options={options.map((option) => ({
+                  ...option,
+                  swatch: (
+                    <HintStrip hintColours={option.value} dimming={dimming} />
+                  ),
+                }))}
+                value={hintColours}
+                onChange={setHintColours}
+              />
+            </fieldset>
+          ))}
+        </fieldset>
         <Setting
           choice={DIMMING}
           legend="Dim far hints:"
