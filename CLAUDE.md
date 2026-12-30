@@ -14,13 +14,13 @@ closest guess and best similarity per word — **all game state lives here**; th
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,
   and the preset's name is worked out from them. Other components: `hidden-tokens/` (renders title or lyric tokens; each word as a blank / hinted guess /
   reveal),
-  `guess-input/` (with a slot after the button for `last-guess-summary/`), `past-guesses/` (both
+  `guess-input/` (with a pin that keeps it on screen, `src/libs/pinChoice.ts`, and a slot for `last-guess-summary/`), `past-guesses/` (both
   show their counts with `guess-counts/`), `loading/` (the one
   loading indicator, for every loading state) and `win-banner/` and `win-modal/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds). API response types: `src/libs/gameTypes.ts`.
 - Every page has `site-header/` (app name + API status + `nav-links/`, which `nav-menu/` drops down from a burger on a phone + `settings-menu/`: the cog's Settings modal, for light or dark, hint
-  colours, dimming and how words are marked; the options and defaults are in `src/libs/displaySettings.ts`). It also
+  colours, dimming and how words are marked, plus the guess box's pin; the display options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
 - **Saved games:** `src/libs/savedGames.ts` keeps one `localStorage` entry per attempt. A game's link opens the attempt with the
   newest `updatedAt`. Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:
