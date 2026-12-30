@@ -8,7 +8,7 @@ export const THEME = storedChoice(
 );
 export const HINT_COLOURS = storedChoice(
   "swiftle-hint-colours",
-  ["red-green", "gold-blue", "grey"],
+  ["red-green", "yellow-purple", "blue", "grey"],
   "red-green",
 );
 export const DIMMING = storedChoice(
