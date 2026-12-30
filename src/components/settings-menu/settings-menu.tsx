@@ -16,17 +16,18 @@ import {
   Theme,
   THEME,
 } from "@/libs/displaySettings";
+import { PIN_GUESS_BOX } from "@/libs/pinChoice";
 import {
+  ChoiceValue,
   resetChoices,
   StoredChoice,
   subscribeToChoices,
 } from "@/libs/storedChoice";
 import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
-import Link from "next/link";
 import { useEffect } from "react";
 import ColourDots from "../colour-dots/colour-dots";
-import MenuIcon from "../icons/menu-icon";
+import CogIcon from "../icons/cog-icon";
 import Modal, { ModalRef } from "../modal/modal";
 import RadioButtons, { RadioOption } from "../radio-buttons/radio-buttons";
 import SettingsSample from "./settings-sample";
@@ -54,6 +55,11 @@ const REVEAL_MARK_OPTIONS: RadioOption<RevealMark>[] = [
 const HINT_MARK_OPTIONS: RadioOption<HintMark>[] = [
   { value: "underline", label: "Underline" },
   { value: "outline", label: "Outline" },
+  { value: "off", label: "Off" },
+];
+
+const PIN_OPTIONS: RadioOption<ChoiceValue<typeof PIN_GUESS_BOX>>[] = [
+  { value: "on", label: "On" },
   { value: "off", label: "Off" },
 ];
 
@@ -105,17 +111,12 @@ const ColourSetting = ({ choice, legend, strength }: ColourSettingProps) => {
   );
 };
 
-const SECTION_TITLE = "text-lg font-bold";
-const MENU_BUTTON =
-  "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
-
 type SettingsMenuProps = {
   dialogRef: ModalRef;
-  onViewTutorial: () => void;
 };
 
-// The burger button and the menu it opens.
-const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
+// The cog button and the settings it opens.
+const SettingsMenu = ({ dialogRef }: SettingsMenuProps) => {
   const hintColours = useHintColours();
   const [dimming] = useStoredChoice(DIMMING);
 
@@ -126,43 +127,20 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
     <>
       <button
         type="button"
-        aria-label="Menu"
-        title="Menu"
+        aria-label="Settings"
+        title="Settings"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
-        className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 cursor-pointer"
+        className="grid place-items-center border border-border bg-surface-raised rounded-[6px] p-2 text-lg cursor-pointer"
       >
-        <MenuIcon />
+        <CogIcon />
       </button>
-      <Modal dialogRef={dialogRef} title="Menu" centreTitle>
-        <h3 className={SECTION_TITLE}>Nav</h3>
-        <nav className="flex flex-wrap gap-2">
-          <Link
-            href="/new-game"
-            onClick={() => dialogRef.current?.close()}
-            className={MENU_BUTTON}
-          >
-            New game
-          </Link>
-          <Link
-            href="/past-games"
-            onClick={() => dialogRef.current?.close()}
-            className={MENU_BUTTON}
-          >
-            Past games
-          </Link>
-          <button
-            type="button"
-            onClick={onViewTutorial}
-            className={MENU_BUTTON}
-          >
-            View tutorial
-          </button>
-        </nav>
-        <h3 className={`${SECTION_TITLE} border-t border-border pt-3`}>
-          Theme
-        </h3>
+      <Modal dialogRef={dialogRef} title="Settings" centreTitle>
+        <h3 className="font-bold">Preview</h3>
         <SettingsSample />
+        <h3 className="font-bold border-t border-border pt-3">
+          Theme settings
+        </h3>
         <Setting
           choice={THEME}
           legend="Light or dark:"
@@ -199,6 +177,12 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           legend="Mark hints with:"
           options={HINT_MARK_OPTIONS}
         />
+        <h3 className="font-bold border-t border-border pt-3">Game settings</h3>
+        <Setting
+          choice={PIN_GUESS_BOX}
+          legend="Keep the guess box on screen:"
+          options={PIN_OPTIONS}
+        />
         <div className="flex flex-wrap gap-2 border-t border-border pt-3">
           <button
             type="button"
@@ -210,7 +194,7 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
           <button
             type="button"
             onClick={() => resetChoices(DISPLAY_CHOICES)}
-            className={MENU_BUTTON}
+            className="border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
           >
             Reset default theme
           </button>

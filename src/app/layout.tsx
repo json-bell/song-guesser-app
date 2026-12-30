@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   title: "Swiftle",
   description: "Taylor Swift Song Guesser",
 };
+
+// Chrome on Android otherwise leaves the page full height behind the keyboard, so scrolling can
+// take the pinned guess box off screen. Safari ignores this.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export default function RootLayout({
   children,

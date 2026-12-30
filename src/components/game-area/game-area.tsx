@@ -2,7 +2,6 @@
 
 import { describeSongFailure, toRequestFailure } from "@/libs/apiErrors";
 import { describeDifficulty } from "@/libs/difficulty";
-import { newGameUrl } from "@/libs/gameConfig";
 import { GameConfig, GameStartResponse } from "@/libs/gameTypes";
 import { getBlankWords } from "@/libs/guessResults";
 import {
@@ -13,7 +12,6 @@ import {
   shouldAskToResume,
 } from "@/libs/savedGames";
 import { fetchSong } from "@/libs/songs";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import GameBoard from "../game-board/game-board";
 import Game from "../game/game";
@@ -67,18 +65,9 @@ const GameArea = ({ config }: GameAreaProps) => {
   }, [config]);
 
   const gameHeader = (
-    <div className="flex gap-4 items-center">
-      <span>
-        Song {config.songId} · Difficulty:{" "}
-        {describeDifficulty(config.difficulty)}
-      </span>
-      <Link
-        href={newGameUrl(config.difficulty)}
-        className="border-2 border-border bg-surface rounded-[8px] p-2 cursor-pointer"
-      >
-        New game
-      </Link>
-    </div>
+    <p>
+      Song {config.songId} · Difficulty: {describeDifficulty(config.difficulty)}
+    </p>
   );
 
   if (loadError) {
@@ -97,7 +86,8 @@ const GameArea = ({ config }: GameAreaProps) => {
   const { song, savedGame, isAsking } = openGame;
 
   return (
-    <div>
+    // As wide as the page, never as wide as its contents, so the guess box can narrow.
+    <div className="w-full">
       {gameHeader}
       {isAsking ? (
         <>

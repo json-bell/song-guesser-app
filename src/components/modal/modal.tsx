@@ -3,17 +3,30 @@ import CrossIcon from "../icons/cross-icon";
 
 export type ModalRef = RefObject<HTMLDialogElement | null>;
 
+const PLACEMENTS = {
+  centre: "m-auto w-[min(36rem,calc(100vw-2rem))] border-2 rounded-[8px]",
+  top: "mt-0 mb-auto w-full max-w-full border-b",
+};
+
 type ModalProps = {
   // Open it with dialogRef.current.showModal(), and close it with .close().
   dialogRef: ModalRef;
   title: string;
   centreTitle?: boolean;
+  // "top" is a full-width panel at the top of the screen.
+  placement?: "centre" | "top";
   children: ReactNode;
 };
 
 // Over the page, scrolling when it's too tall. showModal() keeps focus inside, closes on Escape,
 // and gives focus back to where it was.
-const Modal = ({ dialogRef, title, centreTitle, children }: ModalProps) => {
+const Modal = ({
+  dialogRef,
+  title,
+  centreTitle,
+  placement = "centre",
+  children,
+}: ModalProps) => {
   const titleId = useId();
   return (
     <dialog
@@ -24,9 +37,8 @@ const Modal = ({ dialogRef, title, centreTitle, children }: ModalProps) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
       className={
-        "m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto " +
-        "overscroll-contain border-2 border-border bg-surface text-text rounded-[8px] " +
-        "backdrop:bg-scrim"
+        "max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border-border bg-surface " +
+        `text-text backdrop:bg-scrim ${PLACEMENTS[placement]}`
       }
     >
       <div className="flex flex-col gap-3 p-4">

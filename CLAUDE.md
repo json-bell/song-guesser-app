@@ -14,13 +14,13 @@ closest guess and best similarity per word — **all game state lives here**; th
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,
   and the preset's name is worked out from them. Other components: `hidden-tokens/` (renders title or lyric tokens; each word as a blank / hinted guess /
   reveal),
-  `guess-input/` (with a slot after the button for `last-guess-summary/`), `past-guesses/` (both
+  `guess-input/` (with a pin that keeps it on screen, `src/libs/pinChoice.ts`, and a slot for `last-guess-summary/`), `past-guesses/` (both
   show their counts with `guess-counts/`), `loading/` (the one
   loading indicator, for every loading state) and `win-banner/` and `win-modal/` (shown once every title word is revealed; stats derived in
   `src/libs/gameStats.ts`). Hint text colours come from `src/libs/closenessColour.ts`
   (similarity → colour, spread over the game's hint → reveal thresholds). API response types: `src/libs/gameTypes.ts`.
-- Every page has `site-header/` (app name + API status + `settings-menu/`: the menu modal, for the theme, hint
-  colours, dimming and how words are marked; the options and defaults are in `src/libs/displaySettings.ts`). It also
+- Every page has `site-header/` (app name + API status + `nav-links/`, which `nav-menu/` drops down from a burger on a phone + `settings-menu/`: the cog's Settings modal, for light or dark, hint
+  colours, dimming and how words are marked, plus the guess box's pin; the display options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
 - **Saved games:** `src/libs/savedGames.ts` keeps one `localStorage` entry per attempt. A game's link opens the attempt with the
   newest `updatedAt`. Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:
@@ -68,6 +68,11 @@ The user runs the dev server and builds in their own terminal; assume `npm run d
 already up on :3000 and ask if it looks down. Read-only `curl` checks against it are a quick
 way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
 need the user's playtest.
+
+**From a phone on the same wifi** (user-run, `<ip>` is the computer's address): start the app with
+`NEXT_PUBLIC_API_URL=http://<ip>:8000 npm run dev`, and the API with
+`CORS_ORIGINS=http://localhost:3000,http://<ip>:3000 .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0`.
+`allowedDevOrigins` in `next.config.ts` lets the page run at that address.
 
 CI (`.github/workflows/ci.yml`) runs all the checks above and a build on every push.
 
