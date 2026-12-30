@@ -8,6 +8,12 @@ const css = readFileSync(
   "utf8",
 );
 
+// The colours a player can pick. Far ones only colour hints. Close ones also mark reveals on the
+// page, and colour their counts in the surface panels.
+const COLOURS = [...css.matchAll(/^  --far-([a-z]+):/gm)].map(
+  ([, name]) => name,
+);
+
 // Minimum contrast per [foreground, background] token pair.
 const FLOORS = [
   ...["text", "text-muted"].flatMap((fg) =>
@@ -15,32 +21,16 @@ const FLOORS = [
   ),
   ["accent-contrast", "accent", 4.5],
   // Hints sit in word boxes (surface-raised); the faintest must stay legible.
-  ["hint-far", "surface-raised", 3],
-  ["hint-near", "surface-raised", 4.5],
+  ...[...new Set(COLOURS)].flatMap((name) => [
+    [`far-${name}`, "surface-raised", 3],
+    [`close-${name}`, "surface-raised", 4.5],
+    [`close-${name}`, "surface", 4.5],
+    [`close-${name}`, "bg", 3],
+  ]),
   ...["border", "accent", "success", "warning", "danger"].flatMap((fg) =>
     ["bg", "surface"].map((bg) => [fg, bg, 3]),
   ),
-  ["hint-red", "surface-raised", 3],
-  ["hint-green", "surface-raised", 4.5],
-  ["hint-yellow", "surface-raised", 3],
-  ["hint-cold", "surface-raised", 3],
-  ["hint-hot", "surface-raised", 4.5],
-  ["hint-purple", "surface-raised", 4.5],
-  ["hint-green-far", "surface-raised", 3],
-  ["hint-blue-far", "surface-raised", 3],
-  ["hint-blue-near", "surface-raised", 4.5],
 ];
-
-// Outlines around words on the page or in their boxes, and text in the surface panels.
-const MARKS = ["revealed", "hinted", "already-found"];
-const MARK_FLOORS = [
-  ["bg", 3],
-  ["surface-raised", 3],
-  ["surface", 4.5],
-];
-const OUTLINE_SETS = [...css.matchAll(/\[data-outlines="([a-z-]+)"\] \{/g)]
-  .map(([, name]) => name)
-  .filter((name) => name !== "off");
 
 function numberVar(name) {
   const match = css.match(new RegExp(`--${name}:\\s*([0-9.]+);`));
@@ -64,45 +54,24 @@ function semanticTokens(selector) {
   if (start === -1) throw new Error(`no semantic block for ${selector}`);
   const block = css.slice(start, css.indexOf("}", start));
   const literals = block.matchAll(
-    /--([a-z-]+):\s*oklch\(([0-9.]+) ([0-9.]+) ([0-9.]+)\);/g,
+    /--([a-z-]+):\s*oklch\(([0-9.]+) ([0-9.]+) ([0-9.]+|none)\);/g,
   );
   return {
     ...Object.fromEntries(
-      [...block.matchAll(/--([a-z-]+):\s*var\(--([a-z]+-\d+)\);/g)]
-        .filter(([, , paletteName]) => !paletteName.startsWith("l-"))
-        .map(([, token, paletteName]) => [token, paletteColour(paletteName)]),
+      [...block.matchAll(/--([a-z-]+):\s*var\(--([a-z]+-\d+)\);/g)].map(
+        ([, token, paletteName]) => [token, paletteColour(paletteName)],
+      ),
     ),
     ...Object.fromEntries(
       [...literals].map(([, token, lightness, chroma, hue]) => [
         token,
-        { lightness: +lightness, chroma: +chroma, hue: +hue },
+        {
+          lightness: +lightness,
+          chroma: +chroma,
+          hue: hue === "none" ? 0 : +hue,
+        },
       ]),
     ),
-    // Outline colours: the theme's lightness with each set's chroma and hue.
-    ...Object.fromEntries(
-      OUTLINE_SETS.flatMap((set) =>
-        MARKS.map((mark) => [`${set} ${mark}`, markColour(block, set, mark)]),
-      ),
-    ),
-  };
-}
-
-function markColour(themeBlock, set, mark) {
-  const start = css.indexOf(`[data-outlines="${set}"] {`);
-  const setBlock = css.slice(start, css.indexOf("}", start));
-  const [, chroma, hue] = setBlock.match(
-    new RegExp(`--mark-${mark}-hue: ([0-9.]+) ([0-9.]+);`),
-  );
-  const isYellow = setBlock.includes("var(--mark-lightness-yellow)");
-  const suffix = mark !== "hinted" ? "" : isYellow ? "-yellow" : "-hinted";
-  const [, value] = themeBlock.match(
-    new RegExp(`--mark-lightness${suffix}:\\s*([^;]+);`),
-  );
-  const step = value.match(/var\(--(l-\d+)\)/);
-  return {
-    lightness: step ? numberVar(step[1]) : Number(value),
-    chroma: Number(chroma),
-    hue: Number(hue),
   };
 }
 
@@ -158,12 +127,7 @@ for (const [theme, selector] of [
 ]) {
   const tokens = semanticTokens(selector);
   console.log(`\n${theme}`);
-  const markFloors = OUTLINE_SETS.flatMap((set) =>
-    MARKS.flatMap((mark) =>
-      MARK_FLOORS.map(([bg, floor]) => [`${set} ${mark}`, bg, floor]),
-    ),
-  );
-  for (const [fg, bg, floor] of [...FLOORS, ...markFloors]) {
+  for (const [fg, bg, floor] of FLOORS) {
     const ratio = contrast(tokens[fg], tokens[bg]);
     const ok = ratio >= floor;
     if (!ok) failures++;

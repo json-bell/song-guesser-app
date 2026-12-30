@@ -1,9 +1,10 @@
 "use client";
 
-import { DIMMING, HINT_COLOURS } from "@/libs/displaySettings";
+import { DIMMING } from "@/libs/displaySettings";
 import { Highlight } from "@/libs/guessResults";
 import { readChoice } from "@/libs/storedChoice";
 import { TUTORIAL } from "@/libs/tutorialChoice";
+import { useHintColours } from "@/libs/useHintColours";
 import { useStoredChoice } from "@/libs/useStoredChoice";
 import { useEffect } from "react";
 import { Word } from "../hidden-tokens/hidden-tokens";
@@ -43,7 +44,7 @@ type TutorialProps = {
 // Opens by itself when the site loads, until "Don't show this again" is ticked. It's in the
 // header, which stays mounted between pages, so only a reload brings it back.
 const Tutorial = ({ dialogRef, onChangeStyles }: TutorialProps) => {
-  const [hintColours] = useStoredChoice(HINT_COLOURS);
+  const hintColours = useHintColours();
   const [dimming] = useStoredChoice(DIMMING);
   const [tutorial, setTutorial] = useStoredChoice(TUTORIAL);
 
@@ -82,8 +83,8 @@ const Tutorial = ({ dialogRef, onChangeStyles }: TutorialProps) => {
           </div>
         </li>
         <li>
-          <strong>Outlines</strong> show what your last guess changed: words it
-          revealed, and words it hinted.
+          <strong>Your last guess:</strong> the words it revealed or hinted are
+          marked.
           <div inert className={EXAMPLES}>
             <ExampleWord text="revealed" highlight="revealed" />
             <ExampleWord text="hinted" hintPosition={0.5} highlight="hinted" />
