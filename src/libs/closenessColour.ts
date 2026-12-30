@@ -6,8 +6,9 @@ import { Dimming, HintColours } from "./displaySettings";
 const SCALES: Record<HintColours, { farthest: string; closest: string }> = {
   // Through amber.
   "red-green": { farthest: "--hint-red", closest: "--hint-green" },
-  // Through pink. Its ends stay apart with red-green colour blindness.
-  "orange-purple": { farthest: "--hint-orange", closest: "--hint-purple" },
+  // Through green and teal. Its ends stay apart with red-green colour blindness. The hues are
+  // under 180° apart in both themes: any further, and the short way round is through red.
+  "gold-blue": { farthest: "--hint-gold", closest: "--hint-blue" },
   grey: { farthest: "--hint-far", closest: "--hint-near" },
 };
 

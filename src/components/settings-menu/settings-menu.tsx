@@ -29,7 +29,7 @@ const THEME_OPTIONS: RadioOption<Theme>[] = [
 
 const HINT_COLOUR_LABELS: { value: HintColours; label: string }[] = [
   { value: "red-green", label: "Red to green" },
-  { value: "orange-purple", label: "Orange to purple" },
+  { value: "gold-blue", label: "Gold to blue" },
   { value: "grey", label: "Grey" },
 ];
 
