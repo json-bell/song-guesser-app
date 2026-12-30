@@ -6,9 +6,11 @@ import {
 import { describeDifficulty, getDifficultyName } from "@/libs/difficulty";
 import { isTodaysDaily } from "@/libs/daily";
 import { dailyUrl, gameUrl, newGameUrl } from "@/libs/gameConfig";
-import { resumeSavedGame, SavedGame } from "@/libs/savedGames";
+import { clearSavedGame, resumeSavedGame, SavedGame } from "@/libs/savedGames";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
+import Modal from "../modal/modal";
 
 type PastGameProps = {
   game: SavedGame;
@@ -29,22 +31,24 @@ const PastGame = ({
   canRestart = true,
 }: PastGameProps) => {
   const router = useRouter();
+  const clearRef = useRef<HTMLDialogElement>(null);
   const { songId, difficulty, counts, title } = game;
   const difficultyName = getDifficultyName(difficulty);
   const isWon = counts.guessesToWin !== null;
+  const name = [
+    `Song ${songId}`,
+    difficultyName === "Custom"
+      ? describeDifficulty(difficulty)
+      : difficultyName,
+    describeSongChoice(game),
+  ].join(" · ");
 
   return (
     <li
       className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-2 ${isWon ? "border-success" : "border-border"} bg-surface p-3 rounded-[8px]`}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="font-bold">
-          Song {songId} ·{" "}
-          {difficultyName === "Custom"
-            ? describeDifficulty(difficulty)
-            : difficultyName}{" "}
-          · {describeSongChoice(game)}
-        </h2>
+        <h2 className="font-bold">{name}</h2>
         <p className="font-mono">
           {isTitleShown ? title.uncovered : title.hidden}
         </p>
@@ -88,7 +92,39 @@ const PastGame = ({
             Restart
           </Link>
         )}
+        <button
+          type="button"
+          onClick={() => clearRef.current?.showModal()}
+          className={BUTTON}
+        >
+          Clear
+        </button>
       </div>
+      <Modal dialogRef={clearRef} title="Clear this game?">
+        <p>
+          <strong>{name}</strong>, with {describeCounts(game)}. This removes it
+          from this browser, and can&apos;t be undone.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              clearRef.current?.close();
+              clearSavedGame(game.id);
+            }}
+            className="border-2 border-danger text-danger bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
+          >
+            Clear it
+          </button>
+          <button
+            type="button"
+            onClick={() => clearRef.current?.close()}
+            className={BUTTON}
+          >
+            Keep it
+          </button>
+        </div>
+      </Modal>
     </li>
   );
 };

@@ -131,6 +131,20 @@ describe("asking before resuming", () => {
   });
 });
 
+describe("clearing one game", () => {
+  it("leaves the others, and its link opens the attempt before it", async () => {
+    const page = await loadPage();
+    const older = page.createSavedGame(medium, { songChoice: "random" }, song);
+    aMinuteLater();
+    const newer = page.createSavedGame(medium, { songChoice: "random" }, song);
+    expect(page.findSavedGame(medium)?.id).toBe(newer.id);
+
+    page.clearSavedGame(newer.id);
+
+    expect(page.findSavedGame(medium)?.id).toBe(older.id);
+  });
+});
+
 describe("clearing and failing", () => {
   it("clears every game and leaves the settings", async () => {
     const page = await loadPage();

@@ -207,6 +207,15 @@ export function saveProgress(
   writeGame(withProgress(saved, guesses, progress, new Date().toISOString()));
 }
 
+export function clearSavedGame(id: string) {
+  try {
+    localStorage.removeItem(KEY_PREFIX + id);
+  } catch (reason) {
+    console.error("Couldn't clear the saved game:", reason);
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function clearSavedGames() {
   try {
     savedKeys().forEach((key) => localStorage.removeItem(key));
