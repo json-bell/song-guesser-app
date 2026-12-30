@@ -1,10 +1,11 @@
 import {
   describeCounts,
+  describeSongChoice,
   formatDate,
-  SONG_CHOICE_LABELS,
 } from "@/libs/describeSavedGame";
 import { describeDifficulty, getDifficultyName } from "@/libs/difficulty";
-import { gameUrl, newGameUrl } from "@/libs/gameConfig";
+import { isTodaysDaily } from "@/libs/daily";
+import { dailyUrl, gameUrl, newGameUrl } from "@/libs/gameConfig";
 import { resumeSavedGame, SavedGame } from "@/libs/savedGames";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ type PastGameProps = {
   game: SavedGame;
   isTitleShown: boolean;
   onToggleTitle: () => void;
+  canRestart?: boolean;
 };
 
 const BUTTON =
@@ -20,9 +22,14 @@ const BUTTON =
 
 // Pieces that wrap, so a row spreads out on a wide screen and stacks on a phone. The title is
 // blanks until asked for, in case the player wants to try the song again.
-const PastGame = ({ game, isTitleShown, onToggleTitle }: PastGameProps) => {
+const PastGame = ({
+  game,
+  isTitleShown,
+  onToggleTitle,
+  canRestart = true,
+}: PastGameProps) => {
   const router = useRouter();
-  const { songId, difficulty, songChoice, counts, title } = game;
+  const { songId, difficulty, counts, title } = game;
   const difficultyName = getDifficultyName(difficulty);
 
   return (
@@ -33,7 +40,7 @@ const PastGame = ({ game, isTitleShown, onToggleTitle }: PastGameProps) => {
           {difficultyName === "Custom"
             ? describeDifficulty(difficulty)
             : difficultyName}{" "}
-          · {SONG_CHOICE_LABELS[songChoice]}
+          · {describeSongChoice(game)}
         </h2>
         <p className="font-mono">
           {isTitleShown ? title.uncovered : title.hidden}
@@ -66,9 +73,18 @@ const PastGame = ({ game, isTitleShown, onToggleTitle }: PastGameProps) => {
         >
           Resume
         </button>
-        <Link href={newGameUrl(difficulty, songId)} className={BUTTON}>
-          Restart
-        </Link>
+        {canRestart && (
+          <Link
+            href={
+              isTodaysDaily(game)
+                ? dailyUrl(difficulty)
+                : newGameUrl(difficulty, songId)
+            }
+            className={BUTTON}
+          >
+            Restart
+          </Link>
+        )}
       </div>
     </li>
   );

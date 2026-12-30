@@ -1,15 +1,23 @@
 "use client";
 
 import {
+  describeDailySongFailure,
   describeRandomSongFailure,
   describeSongFailure,
   toRequestFailure,
 } from "@/libs/apiErrors";
 import { getDifficultyName, PRESET_NAMES, PRESETS } from "@/libs/difficulty";
-import { cleanSongIdInput, gameUrl, NewGameConfig } from "@/libs/gameConfig";
+import {
+  cleanSongIdInput,
+  dailyUrl,
+  gameUrl,
+  NewGameConfig,
+} from "@/libs/gameConfig";
 import { Difficulty } from "@/libs/gameTypes";
-import { createSavedGame, SongChoice } from "@/libs/savedGames";
-import { fetchRandomSongId, fetchSong } from "@/libs/songs";
+import { createSavedGame, SongChoice, SongSource } from "@/libs/savedGames";
+import { fetchDailySong, fetchRandomSongId, fetchSong } from "@/libs/songs";
+import { useTodaysGames } from "@/libs/useSavedGames";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import PadlockIcon from "../icons/padlock-icon";
@@ -20,6 +28,8 @@ import TextInput from "../text-input/text-input";
 
 type GameSetupProps = {
   initialConfig: NewGameConfig;
+  // Only today's song, so only the difficulty is asked for.
+  isDailyOnly?: boolean;
 };
 
 const SLIDERS: { key: keyof Difficulty; label: string }[] = [
@@ -32,6 +42,7 @@ const SLIDERS: { key: keyof Difficulty; label: string }[] = [
 const SONG_OPTIONS: { value: SongChoice; label: string }[] = [
   { value: "random", label: "Random" },
   { value: "specific", label: "Choose ID" },
+  { value: "daily", label: "Daily" },
 ];
 
 const DIFFICULTY_OPTIONS = ([...PRESET_NAMES, "Custom"] as const).map(
@@ -39,12 +50,14 @@ const DIFFICULTY_OPTIONS = ([...PRESET_NAMES, "Custom"] as const).map(
 );
 
 // Everything chosen here is locked in for the whole game once it starts.
-const GameSetup = ({ initialConfig }: GameSetupProps) => {
+const GameSetup = ({ initialConfig, isDailyOnly = false }: GameSetupProps) => {
   const router = useRouter();
   const songErrorId = useId();
-  const [songChoice, setSongChoice] = useState<SongChoice>(
-    initialConfig.songId === null ? "random" : "specific",
-  );
+  const hasTodaysGame = useTodaysGames().length > 0;
+  const [songChoice, setSongChoice] = useState<SongChoice>(() => {
+    if (isDailyOnly) return "daily";
+    return initialConfig.songId === null ? "random" : "specific";
+  });
   const [songIdInput, setSongIdInput] = useState(
     `${initialConfig.songId ?? ""}`,
   );
@@ -61,6 +74,19 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
     ? "Custom"
     : getDifficultyName(difficulty);
 
+  async function pickSong(): Promise<{ songId: number; source: SongSource }> {
+    switch (songChoice) {
+      case "daily": {
+        const { song_id: songId, date } = await fetchDailySong();
+        return { songId, source: { songChoice, dailyDate: date } };
+      }
+      case "random":
+        return { songId: await fetchRandomSongId(), source: { songChoice } };
+      case "specific":
+        return { songId: Number(songIdInput), source: { songChoice } };
+    }
+  }
+
   // The song is settled before leaving the form, so a problem shows here, next to the choice.
   async function startGame() {
     if (songChoice === "specific" && songIdInput === "") {
@@ -68,25 +94,31 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       return;
     }
 
-    let songId = songChoice === "specific" ? Number(songIdInput) : null;
+    let songId: number | null = null;
     setSongError(null);
     setIsStarting(true);
     try {
-      songId ??= await fetchRandomSongId();
+      const picked = await pickSong();
+      songId = picked.songId;
       const config = { songId, difficulty };
-      createSavedGame(config, songChoice, await fetchSong(songId));
+      createSavedGame(config, picked.source, await fetchSong(songId));
       // Stays "starting" until the game page replaces the form.
       router.push(gameUrl(config));
     } catch (reason) {
       const failure = toRequestFailure(reason);
-      setSongError(
-        songId === null
-          ? describeRandomSongFailure(failure)
-          : describeSongFailure(songId, failure),
-      );
+      if (songId !== null) setSongError(describeSongFailure(songId, failure));
+      else if (songChoice === "daily")
+        setSongError(describeDailySongFailure(failure));
+      else setSongError(describeRandomSongFailure(failure));
       setIsStarting(false);
     }
   }
+
+  const songErrorMessage = songError && (
+    <p id={songErrorId} role="alert" className="text-danger mt-1">
+      {songError}
+    </p>
+  );
 
   return (
     <form
@@ -97,40 +129,46 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
       }}
       className="flex flex-col gap-2"
     >
-      <fieldset>
-        <legend>Song:</legend>
-        <RadioButtons
-          name="song"
-          options={SONG_OPTIONS}
-          value={songChoice}
-          onChange={(choice) => {
-            setSongChoice(choice);
-            setSongError(null);
-          }}
-        />
-        {songChoice === "specific" && (
-          <label className="flex gap-2 items-center">
-            Song ID
-            <TextInput
-              size="sm"
-              inputMode="numeric"
-              autoComplete="off"
-              aria-invalid={songError !== null}
-              aria-describedby={songError ? songErrorId : undefined}
-              value={songIdInput}
-              onChange={(text) => {
-                setSongIdInput(cleanSongIdInput(text));
-                setSongError(null);
-              }}
-            />
-          </label>
-        )}
-        {songError && (
-          <p id={songErrorId} role="alert" className="text-danger mt-1">
-            {songError}
-          </p>
-        )}
-      </fieldset>
+      {!isDailyOnly && (
+        <fieldset>
+          <legend>Song:</legend>
+          <RadioButtons
+            name="song"
+            options={SONG_OPTIONS}
+            value={songChoice}
+            onChange={(choice) => {
+              setSongChoice(choice);
+              setSongError(null);
+            }}
+          />
+          {songChoice === "specific" && (
+            <label className="flex gap-2 items-center">
+              Song ID
+              <TextInput
+                size="sm"
+                inputMode="numeric"
+                autoComplete="off"
+                aria-invalid={songError !== null}
+                aria-describedby={songError ? songErrorId : undefined}
+                value={songIdInput}
+                onChange={(text) => {
+                  setSongIdInput(cleanSongIdInput(text));
+                  setSongError(null);
+                }}
+              />
+            </label>
+          )}
+          {songChoice === "daily" && hasTodaysGame && (
+            <p>
+              You&apos;ve already started today&apos;s song.{" "}
+              <Link href={dailyUrl(difficulty)} className="underline">
+                Resume it
+              </Link>
+            </p>
+          )}
+          {songErrorMessage}
+        </fieldset>
+      )}
       <fieldset>
         <legend>Difficulty:</legend>
         <RadioButtons
@@ -173,6 +211,7 @@ const GameSetup = ({ initialConfig }: GameSetupProps) => {
           </p>
         </fieldset>
       </fieldset>
+      {isDailyOnly && songErrorMessage}
       <button
         type="submit"
         disabled={isStarting}

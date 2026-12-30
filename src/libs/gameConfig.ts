@@ -24,6 +24,10 @@ export function newGameUrl(difficulty: Difficulty, songId?: number): string {
   return `/new-game?${song}${difficultyQuery(difficulty)}`;
 }
 
+export function dailyUrl(difficulty: Difficulty): string {
+  return `/daily?${difficultyQuery(difficulty)}`;
+}
+
 const MAX_SONG_ID_DIGITS = 9;
 
 /** Only digits can be typed or pasted into the song ID box. */

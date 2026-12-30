@@ -22,7 +22,7 @@ const SiteHeader = () => {
     <>
       <header className="flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border bg-surface">
         {/* Not "/", which only redirects here: that redirect breaks React's timing in development. */}
-        <Link href="/new-game" className="text-lg font-bold">
+        <Link href="/daily" className="text-lg font-bold">
           Swiftle
         </Link>
         <ApiPill status={status} />

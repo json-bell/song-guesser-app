@@ -1,16 +1,13 @@
 "use client";
 
-import {
-  clearSavedGames,
-  parseSnapshot,
-  savedGamesSnapshot,
-  subscribeToSavedGames,
-} from "@/libs/savedGames";
+import { clearSavedGames } from "@/libs/savedGames";
+import { useSavedGames } from "@/libs/useSavedGames";
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import Loading from "../loading/loading";
 import Modal from "../modal/modal";
 import PastGame from "./past-game";
+import { useShownTitles } from "./use-shown-titles";
 
 const BUTTON =
   "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
@@ -18,26 +15,9 @@ const BUTTON =
 // Every game saved in this browser, last played first. Makes no requests.
 const PastGames = () => {
   const clearRef = useRef<HTMLDialogElement>(null);
-  // The server can't see localStorage, so there's nothing to list until the browser takes over.
-  const snapshot = useSyncExternalStore(
-    subscribeToSavedGames,
-    savedGamesSnapshot,
-    () => null,
-  );
-  const games = useMemo(
-    () => (snapshot === null ? null : parseSnapshot(snapshot)),
-    [snapshot],
-  );
-  // The games whose titles are showing, by id. Here rather than in each row, for "Show all".
-  const [shownIds, setShownIds] = useState<ReadonlySet<string>>(new Set());
+  const games = useSavedGames();
+  const { shownIds, setShownIds, toggleTitle } = useShownTitles();
   const areAllShown = games?.every(({ id }) => shownIds.has(id)) ?? false;
-
-  const toggleTitle = (id: string) =>
-    setShownIds((shown) => {
-      const next = new Set(shown);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
 
   return (
     <div className="flex flex-col gap-3">
@@ -69,10 +49,15 @@ const PastGames = () => {
       {games === null && <Loading label="Loading past games" />}
       {games?.length === 0 && (
         <p>
-          No games yet.{" "}
+          No games yet. Play the{" "}
+          <Link href="/daily" className="underline">
+            Daily
+          </Link>{" "}
+          song, or{" "}
           <Link href="/new-game" className="underline">
-            Start one
-          </Link>
+            Practice
+          </Link>{" "}
+          with any other.
         </p>
       )}
       <ul className="flex flex-col gap-3">

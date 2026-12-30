@@ -59,7 +59,7 @@ const aMinuteLater = () => void vi.advanceTimersByTime(60_000);
 describe("which attempt a link opens", () => {
   it("is the same one after a reload, with its guesses", async () => {
     const page = await loadPage();
-    const game = page.createSavedGame(medium, "random", song);
+    const game = page.createSavedGame(medium, { songChoice: "random" }, song);
     page.guess(game, "love", "you");
 
     const saved = (await loadPage()).findSavedGame(medium);
@@ -72,18 +72,25 @@ describe("which attempt a link opens", () => {
 
   it("is a new attempt from the moment it's created, before any guess", async () => {
     const page = await loadPage();
-    page.guess(page.createSavedGame(medium, "random", song), "love");
+    page.guess(
+      page.createSavedGame(medium, { songChoice: "random" }, song),
+      "love",
+    );
     aMinuteLater();
-    const again = page.createSavedGame(medium, "specific", song);
+    const again = page.createSavedGame(
+      medium,
+      { songChoice: "specific" },
+      song,
+    );
 
     expect((await loadPage()).findSavedGame(medium)?.id).toBe(again.id);
   });
 
   it("is an older attempt once that's resumed", async () => {
     const page = await loadPage();
-    const older = page.createSavedGame(medium, "random", song);
+    const older = page.createSavedGame(medium, { songChoice: "random" }, song);
     aMinuteLater();
-    page.createSavedGame(medium, "specific", song);
+    page.createSavedGame(medium, { songChoice: "specific" }, song);
     aMinuteLater();
     page.resumeSavedGame(older);
 
@@ -94,7 +101,7 @@ describe("which attempt a link opens", () => {
 
   it("never crosses songs or difficulties", async () => {
     const page = await loadPage();
-    page.createSavedGame(medium, "random", song);
+    page.createSavedGame(medium, { songChoice: "random" }, song);
     expect(page.findSavedGame(hard)).toBeNull();
     expect(page.findSavedGame({ ...medium, songId: 16 })).toBeNull();
   });
@@ -103,7 +110,7 @@ describe("which attempt a link opens", () => {
 describe("asking before resuming", () => {
   it("asks after a reload, once there are guesses", async () => {
     const page = await loadPage();
-    const game = page.createSavedGame(medium, "random", song);
+    const game = page.createSavedGame(medium, { songChoice: "random" }, song);
     const reopened = await loadPage();
     expect(reopened.shouldAskToResume(game)).toBe(false);
     expect(reopened.shouldAskToResume({ ...game, guesses: ["love"] })).toBe(
@@ -113,7 +120,7 @@ describe("asking before resuming", () => {
 
   it("doesn't ask about a game already opened since the page loaded", async () => {
     const page = await loadPage();
-    const game = page.createSavedGame(medium, "random", song);
+    const game = page.createSavedGame(medium, { songChoice: "random" }, song);
     page.guess(game, "love");
     const saved = page.findSavedGame(medium)!;
     expect(page.shouldAskToResume(saved)).toBe(false);
@@ -128,8 +135,8 @@ describe("clearing and failing", () => {
   it("clears every game and leaves the settings", async () => {
     const page = await loadPage();
     localStorage.setItem("swiftle-theme", "light");
-    page.createSavedGame(medium, "random", song);
-    page.createSavedGame(hard, "random", song);
+    page.createSavedGame(medium, { songChoice: "random" }, song);
+    page.createSavedGame(hard, { songChoice: "random" }, song);
     page.clearSavedGames();
     expect(Object.keys(localStorage)).toEqual(["swiftle-theme"]);
   });
@@ -141,7 +148,7 @@ describe("clearing and failing", () => {
     };
     vi.stubGlobal("localStorage", { getItem: block, setItem: block });
     const page = await loadPage();
-    const game = page.createSavedGame(medium, "random", song);
+    const game = page.createSavedGame(medium, { songChoice: "random" }, song);
     page.guess(game, "love");
     expect(page.findSavedGame(medium)).toBeNull();
     expect(logged).toHaveBeenCalledTimes(2);

@@ -36,6 +36,10 @@ export function describeRandomSongFailure(failure: RequestFailure): string {
   return `Couldn't pick a random song (${describeCause(failure)}).`;
 }
 
+export function describeDailySongFailure(failure: RequestFailure): string {
+  return `Couldn't get today's song (${describeCause(failure)}).`;
+}
+
 /** Whether the API turned the request down, so sending it again would fail the same way. */
 export function isRejected({ status }: RequestFailure): boolean {
   // 408 and 429 only say "not now".
