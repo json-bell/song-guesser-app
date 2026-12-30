@@ -69,6 +69,11 @@ already up on :3000 and ask if it looks down. Read-only `curl` checks against it
 way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
 need the user's playtest.
 
+**From a phone on the same wifi** (user-run, `<ip>` is the computer's address): start the app with
+`NEXT_PUBLIC_API_URL=http://<ip>:8000 npm run dev`, and the API with
+`CORS_ORIGINS=http://localhost:3000,http://<ip>:3000 .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0`.
+`allowedDevOrigins` in `next.config.ts` lets the page run at that address.
+
 CI (`.github/workflows/ci.yml`) runs all the checks above and a build on every push.
 
 Vitest covers pure logic in `src/libs/` (e.g. `guess.test.ts`, whose cases mirror the API's
