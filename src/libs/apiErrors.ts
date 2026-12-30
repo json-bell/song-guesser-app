@@ -36,6 +36,17 @@ export function describeRandomSongFailure(failure: RequestFailure): string {
   return `Couldn't pick a random song (${describeCause(failure)}).`;
 }
 
+/** Whether the API turned the request down, so sending it again would fail the same way. */
+export function isRejected({ status }: RequestFailure): boolean {
+  // 408 and 429 only say "not now".
+  return (
+    status !== undefined &&
+    status >= 400 &&
+    status < 500 &&
+    ![408, 429].includes(status)
+  );
+}
+
 // A 4xx is about the guess, so the API's message is shown as written ("xyzzy" isn't a
 // word we know.). Anything else is our fault: show the code and status, so the cause is
 // visible: "x" couldn't be checked (missing_embedding, 500).

@@ -13,6 +13,7 @@ import {
 } from "@/libs/displaySettings";
 import { StoredChoice, subscribeToChoices } from "@/libs/storedChoice";
 import { useStoredChoice } from "@/libs/useStoredChoice";
+import Link from "next/link";
 import { useEffect } from "react";
 import MenuIcon from "../icons/menu-icon";
 import Modal, { ModalRef } from "../modal/modal";
@@ -89,6 +90,8 @@ const Setting = <Value extends string>({
 };
 
 const SECTION_TITLE = "text-lg font-bold";
+const NAV_BUTTON =
+  "border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised";
 
 type SettingsMenuProps = {
   dialogRef: ModalRef;
@@ -117,13 +120,25 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
       </button>
       <Modal dialogRef={dialogRef} title="Menu" centreTitle>
         <h3 className={SECTION_TITLE}>Nav</h3>
-        <button
-          type="button"
-          onClick={onViewTutorial}
-          className="self-start border-2 border-border bg-surface rounded-[8px] px-3 py-1 cursor-pointer hover:bg-surface-raised"
-        >
-          View tutorial
-        </button>
+        <nav className="flex flex-wrap gap-2">
+          <Link
+            href="/new-game"
+            onClick={() => dialogRef.current?.close()}
+            className={NAV_BUTTON}
+          >
+            New game
+          </Link>
+          <Link
+            href="/past-games"
+            onClick={() => dialogRef.current?.close()}
+            className={NAV_BUTTON}
+          >
+            Past games
+          </Link>
+          <button type="button" onClick={onViewTutorial} className={NAV_BUTTON}>
+            View tutorial
+          </button>
+        </nav>
         <h3 className={`${SECTION_TITLE} border-t border-border pt-3`}>
           Theme
         </h3>

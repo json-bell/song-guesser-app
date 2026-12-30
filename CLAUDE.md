@@ -9,8 +9,8 @@ closest guess and best similarity per word — **all game state lives here**; th
 (`../song-guesser-api`, separate repo) is stateless.
 
 - Routes: `/` redirects to `/new-game` (`game-setup/`: song + difficulty form, which picks a random song or checks the chosen ID on submit), which navigates
-  to `/game/[songId]?<thresholds>` (`game-area/`: fetching and game state, one large client
-  component). The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
+  to `/game/[songId]?<thresholds>` (`game-area/` loads the song and opens or creates the saved game, asking first with `resume-prompt/`; `game/` is
+  one attempt: guessing, game state and saving). `/past-games` (`past-games/`) lists every saved game. The URL holds the whole game config; `src/libs/gameConfig.ts` builds and parses
   it. Difficulty presets live in `src/libs/difficulty.ts`: only the four thresholds are stored,
   and the preset's name is worked out from them. Other components: `hidden-tokens/` (renders title or lyric tokens; each word as a blank / hinted guess /
   reveal),
@@ -22,6 +22,9 @@ closest guess and best similarity per word — **all game state lives here**; th
 - Every page has `site-header/` (app name + API status + `settings-menu/`: the menu modal, for the theme, hint
   colours, dimming and outline colours; the options and defaults are in `src/libs/displaySettings.ts`). It also
   holds the `tutorial/`, which opens on load until "Don't show this again" is ticked. Every modal uses `modal/`.
+- **Saved games:** `src/libs/savedGames.ts` keeps one `localStorage` entry per attempt. A game's link opens the attempt with the
+  newest `updatedAt`. Only the guesses matter: `game/use-saved-guesses.ts` sends them again and retries failures. The shape and rules:
+  the workspace's `docs/tickets/031-saved-games/README.md`. Changing the shape means a new `version`.
 - Anything saved in the browser from a fixed set of values: declare it with `storedChoice(key, options,
 default)` and use `const [value, setValue] = useStoredChoice(CHOICE)`. An unknown value counts as the default.
 - Inputs: `text-input/` (styled, controlled, sized) and

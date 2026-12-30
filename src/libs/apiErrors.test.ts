@@ -3,6 +3,7 @@ import {
   describeFailedPiece,
   describeRandomSongFailure,
   describeSongFailure,
+  isRejected,
 } from "./apiErrors";
 
 describe("describeSongFailure", () => {
@@ -66,5 +67,18 @@ describe("describeFailedPiece", () => {
     expect(describeFailedPiece("love", {})).toBe(
       `"love" couldn't be checked (no response).`,
     );
+  });
+});
+
+describe("isRejected", () => {
+  it.each([
+    [422, true],
+    [404, true],
+    [408, false],
+    [429, false],
+    [500, false],
+    [undefined, false],
+  ])("status %s → %s", (status, expected) => {
+    expect(isRejected({ status })).toBe(expected);
   });
 });

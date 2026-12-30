@@ -1,4 +1,9 @@
-import { GuessResponse, WordState } from "./gameTypes";
+import {
+  GameStartResponse,
+  GuessResponse,
+  LayoutToken,
+  WordState,
+} from "./gameTypes";
 
 // The board is never stored: it's replayed from the guesses' responses, in the order they were
 // made, so what a guess is credited with can't drift from what's on screen.
@@ -15,6 +20,33 @@ export type GuessEffect = {
 };
 
 export type Highlight = "revealed" | "hinted" | "alreadyFound";
+
+export function getBlankWords(song: GameStartResponse): Words {
+  // Title and lyric token ids never collide, so both share one state map.
+  const allTokens: LayoutToken[] = [...song.title_tokens, ...song.tokens];
+  return Object.fromEntries(
+    allTokens
+      .filter((token) => token.token_type === "word")
+      .map(({ length, token_id }): [number, WordState] => [
+        token_id,
+        {
+          closestGuess: null,
+          len: length,
+          similarity: -1,
+          guessIsCorrect: false,
+          foundBy: null,
+        },
+      ]),
+  );
+}
+
+/** The responses that have arrived, in the order guessed rather than the order they arrived. */
+export function inOrder(
+  guesses: string[],
+  responses: ReadonlyMap<string, GuessResponse>,
+): GuessResponse[] {
+  return guesses.flatMap((guess) => responses.get(guess) ?? []);
+}
 
 function applyResponse(words: Words, response: GuessResponse): Words {
   const next = { ...words };
