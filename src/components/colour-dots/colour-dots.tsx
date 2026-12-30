@@ -1,4 +1,5 @@
 import { Colour, COLOURS } from "@/libs/displaySettings";
+import CrossIcon from "../icons/cross-icon";
 
 const LABELS: Record<Colour, string> = {
   red: "Red",
@@ -18,7 +19,7 @@ type ColourDotsProps = {
   onChange: (value: Colour) => void;
 };
 
-// A row of colours to pick one from, the selected one ringed and ticked. Like RadioButtons,
+// A row of colours to pick one from, the selected one ringed and crossed. Like RadioButtons,
 // they're real radios, so put them in a <fieldset> with a <legend>.
 const ColourDots = ({
   name,
@@ -48,7 +49,7 @@ const ColourDots = ({
           className="sr-only"
         />
         <span className="sr-only">{LABELS[colour]}</span>
-        {selected === colour && <span aria-hidden="true">✓</span>}
+        {selected === colour && <CrossIcon />}
       </label>
     ))}
   </div>
