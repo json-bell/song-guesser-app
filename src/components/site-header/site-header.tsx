@@ -20,7 +20,7 @@ const SiteHeader = () => {
 
   return (
     <>
-      <header className="relative flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border bg-surface">
+      <header className="flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border bg-surface">
         {/* Not "/", which only redirects here: that redirect breaks React's timing in development. */}
         <Link href="/new-game" className="text-lg font-bold">
           Swiftle
@@ -34,7 +34,7 @@ const SiteHeader = () => {
             />
           </nav>
           <SettingsMenu dialogRef={settingsRef} />
-          <NavMenu onViewTutorial={viewTutorial} className="sm:hidden" />
+          <NavMenu onViewTutorial={viewTutorial} buttonClassName="sm:hidden" />
         </div>
         <Tutorial
           dialogRef={tutorialRef}
