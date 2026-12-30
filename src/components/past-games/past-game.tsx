@@ -31,9 +31,12 @@ const PastGame = ({
   const router = useRouter();
   const { songId, difficulty, counts, title } = game;
   const difficultyName = getDifficultyName(difficulty);
+  const isWon = counts.guessesToWin !== null;
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-2 border-border bg-surface p-3 rounded-[8px]">
+    <li
+      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-2 ${isWon ? "border-success" : "border-border"} bg-surface p-3 rounded-[8px]`}
+    >
       <div className="flex flex-col gap-1">
         <h2 className="font-bold">
           Song {songId} ·{" "}
@@ -47,7 +50,7 @@ const PastGame = ({
         </p>
         <p>
           {describeCounts(game)}
-          {counts.guessesToWin !== null && (
+          {isWon && (
             <span className="text-success">
               {" "}
               · Won in {counts.guessesToWin}
