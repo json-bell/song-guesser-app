@@ -122,6 +122,13 @@ const SettingsMenu = ({ dialogRef, onViewTutorial }: SettingsMenuProps) => {
         <h3 className={SECTION_TITLE}>Nav</h3>
         <nav className="flex flex-wrap gap-2">
           <Link
+            href="/new-game"
+            onClick={() => dialogRef.current?.close()}
+            className={NAV_BUTTON}
+          >
+            New game
+          </Link>
+          <Link
             href="/past-games"
             onClick={() => dialogRef.current?.close()}
             className={NAV_BUTTON}

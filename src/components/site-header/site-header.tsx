@@ -23,7 +23,8 @@ const SiteHeader = () => {
   return (
     <>
       <header className="flex justify-between items-center gap-4 px-6 py-3 border-b border-border bg-surface">
-        <Link href="/" className="text-lg font-bold">
+        {/* Not "/", which only redirects here: that redirect breaks React's timing in development. */}
+        <Link href="/new-game" className="text-lg font-bold">
           Swiftle
         </Link>
         <div className="flex items-center gap-3">
