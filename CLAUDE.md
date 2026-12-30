@@ -55,20 +55,21 @@ Preview deploys can't call the live API: it only accepts the live address.
 These are the real, verified commands for this repo. Don't guess alternatives (npm only — there's
 a `package-lock.json`). If a command below is wrong or missing, fix this section.
 
-| Task      | Command                                                              |
-| --------- | -------------------------------------------------------------------- |
-| Dev       | `npm run dev` (http://localhost:3000) — user runs it; don't start it |
-| Lint      | `npm run lint -- --quiet`                                            |
-| Typecheck | `npx tsc --noEmit --pretty false`                                    |
-| Format    | `npm run format` (check only: `npm run format:check`)                |
-| Test      | `npm test` (Vitest, `src/**/*.test.ts`)                              |
-| Contrast  | `npm run check:contrast` — after changing colours in `globals.css`   |
-| Build     | `npm run build` — user runs it; don't run unprompted                 |
+| Task      | Command                                                                  |
+| --------- | ------------------------------------------------------------------------ |
+| Dev       | `npm run dev` (http://localhost:3000) — user runs it; don't start it     |
+| Lint      | `npm run lint -- --quiet`                                                |
+| Typecheck | `npx tsc --noEmit --pretty false`                                        |
+| Format    | `npm run format` (check only: `npm run format:check`)                    |
+| Test      | `npm test` (Vitest: `src/libs` units, then whole pages in `tests/pages`) |
+| Journeys  | `npm run test:journeys` (Playwright in Chrome; needs the dev server up)  |
+| Contrast  | `npm run check:contrast` — after changing colours in `globals.css`       |
+| Build     | `npm run build` — user runs it; don't run unprompted                     |
 
 The user runs the dev server and builds in their own terminal; assume `npm run dev` is
 already up on :3000 and ask if it looks down. Read-only `curl` checks against it are a quick
 way to verify routes, redirects and server-rendered output; clicks and client-side behaviour
-need the user's playtest.
+need a page test, a journey or the user's playtest.
 
 **From a phone on the same wifi** (user-run, `<ip>` is the computer's address): start the app with
 `NEXT_PUBLIC_API_URL=http://<ip>:8000 npm run dev`, and the API with
@@ -78,7 +79,13 @@ need the user's playtest.
 CI (`.github/workflows/ci.yml`) runs all the checks above and a build on every push.
 
 Vitest covers pure logic in `src/libs/` (e.g. `guess.test.ts`, whose cases mirror the API's
-guess-normalising tests: change both together). Components aren't tested yet.
+guess-normalising tests: change both together).
+
+**Page tests** (`tests/pages/`, jsdom) open an address with `visit()`, use the page as a player would and check
+what they'd see. **Journeys** (`tests/journeys/`, Chrome) are only for what jsdom can't do: layout,
+scrolling, real page loads. Both use `tests/fake-api.ts`, which follows the API contract: change them
+together. Find things by role and name, never by class. Don't assert a preset's numbers, or repeat what a unit
+test covers. jsdom refuses to submit a form with a slider between steps; browsers don't.
 
 ## Gotchas
 
