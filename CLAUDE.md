@@ -91,8 +91,8 @@ test covers. jsdom refuses to submit a form with a slider between steps; browser
 
 - Next.js 16 / React 19 / Tailwind v4 may be newer than your training data — check
   `node_modules/next/dist/docs/` or the installed package's types rather than assuming APIs.
-- Tailwind v4 is configured CSS-first (`@import "tailwindcss"` in `globals.css`). The v3-style
-  `tailwind.config.js` isn't loaded (no `@config`) and its `content` paths don't include `src/`.
+- Tailwind v4 is configured CSS-first (`@import "tailwindcss"` in `globals.css`): there's no
+  `tailwind.config.js`. `font-mono` is Roboto Mono, set there and loaded in `layout.tsx`.
 
 ## Keeping docs current
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import styles from "./layout.module.css";
 import SiteHeader from "@/components/site-header/site-header";
@@ -10,8 +10,9 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Its underscores don't touch, so the letters in a blank can be counted.
+const robotoMono = Roboto_Mono({
+  variable: "--font-roboto-mono",
   subsets: ["latin"],
 });
 
@@ -35,7 +36,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme={THEME.defaultValue}
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${robotoMono.variable}`}
       suppressHydrationWarning
     >
       <head>
