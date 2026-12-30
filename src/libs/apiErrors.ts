@@ -16,7 +16,7 @@ function stringField(body: unknown, field: string): string | undefined {
 }
 
 // The API's error code and the HTTP status, so the cause is visible: "internal_error, 500".
-function describeCause({ status, body }: RequestFailure): string {
+export function describeCause({ status, body }: RequestFailure): string {
   const cause = [stringField(body, "code"), status].filter(
     (part) => part !== undefined,
   );

@@ -88,6 +88,9 @@ it("sends a resumed game's guesses again, and any that fail when asked", async (
   await click("Resume");
   expect(await pastGuess("2. home: 1 reveal, 0 hints")).toBeTruthy();
   expect(await screen.findByText(/1 guess couldn't be loaded/)).toBeTruthy();
+  expect(
+    await pastGuess("1. river: couldn't be loaded (no response)"),
+  ).toBeTruthy();
 
   api.down = [];
   await click("Try now");

@@ -137,7 +137,7 @@ const Game = ({ song, savedGame }: GameProps) => {
     savedGame.guesses,
     addResponses,
   );
-  const { rejections } = savedGuesses;
+  const { rejections, failures } = savedGuesses;
   const missingCount = guesses.filter(
     (guess) => !responses.has(guess) && !rejections.has(guess),
   ).length;
@@ -214,8 +214,10 @@ const Game = ({ song, savedGame }: GameProps) => {
         guesses={guesses}
         responses={responses}
         rejections={rejections}
-        missingLabel={
-          savedGuesses.isSending ? "loading…" : "couldn't be loaded"
+        describeMissing={(guess) =>
+          savedGuesses.isSending
+            ? "loading…"
+            : `couldn't be loaded (${failures.get(guess) ?? "no response"})`
         }
         words={words}
       />

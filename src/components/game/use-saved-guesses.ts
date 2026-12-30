@@ -1,4 +1,5 @@
 import {
+  describeCause,
   describeFailedPiece,
   isRejected,
   toRequestFailure,
@@ -19,6 +20,8 @@ const MAX_AUTOMATIC_RETRIES = 5;
 export type SavedGuessesStatus = {
   // Guesses the API turned down, and why. They aren't sent again.
   rejections: ReadonlyMap<string, string>;
+  // Why each guess failed the last time it was sent, such as "internal_error, 500".
+  failures: ReadonlyMap<string, string>;
   isSending: boolean;
   hasFailed: boolean;
   willRetry: boolean;
@@ -42,6 +45,9 @@ export function useSavedGuesses(
   const [rejections, setRejections] = useState<ReadonlyMap<string, string>>(
     new Map(),
   );
+  const [failures, setFailures] = useState<ReadonlyMap<string, string>>(
+    new Map(),
+  );
   const [willRetry, setWillRetry] = useState(true);
 
   async function sendMissing() {
@@ -57,7 +63,12 @@ export function useSavedGuesses(
           return true;
         } catch (reason) {
           const failure = toRequestFailure(reason);
-          if (!isRejected(failure)) return false;
+          if (!isRejected(failure)) {
+            setFailures((curr) =>
+              new Map(curr).set(guess, describeCause(failure)),
+            );
+            return false;
+          }
           answered.current.add(guess);
           setRejections((curr) =>
             new Map(curr).set(guess, describeFailedPiece(guess, failure)),
@@ -92,6 +103,7 @@ export function useSavedGuesses(
 
   return {
     rejections,
+    failures,
     isSending: isValidating,
     hasFailed: error !== undefined,
     willRetry,
