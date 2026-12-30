@@ -5,14 +5,9 @@ import ApiBanner from "../api-status/api-banner";
 import ApiPill from "../api-status/api-pill";
 import { useApiStatus } from "../api-status/use-api-status";
 import { useRef } from "react";
-import { ModalRef } from "../modal/modal";
 import SettingsMenu from "../settings-menu/settings-menu";
+import SiteNav from "../site-nav/site-nav";
 import Tutorial from "../tutorial/tutorial";
-
-function switchModal(from: ModalRef, to: ModalRef) {
-  from.current?.close();
-  to.current?.showModal();
-}
 
 // On every page, and stays mounted between them.
 const SiteHeader = () => {
@@ -22,20 +17,25 @@ const SiteHeader = () => {
 
   return (
     <>
-      <header className="flex justify-between items-center gap-4 px-6 py-3 border-b border-border bg-surface">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 border-b border-border bg-surface">
         {/* Not "/", which only redirects here: that redirect breaks React's timing in development. */}
         <Link href="/new-game" className="text-lg font-bold">
           Swiftle
         </Link>
-        <div className="flex items-center gap-3">
+        {/* On a phone the links take a row of their own, under the rest. */}
+        <SiteNav
+          onViewTutorial={() => tutorialRef.current?.showModal()}
+          className="order-last basis-full sm:order-none sm:basis-auto"
+        />
+        <div className="flex items-center gap-3 ml-auto">
           <ApiPill status={status} />
-          <SettingsMenu
-            dialogRef={settingsRef}
-            onViewTutorial={() => switchModal(settingsRef, tutorialRef)}
-          />
+          <SettingsMenu dialogRef={settingsRef} />
           <Tutorial
             dialogRef={tutorialRef}
-            onChangeStyles={() => switchModal(tutorialRef, settingsRef)}
+            onChangeStyles={() => {
+              tutorialRef.current?.close();
+              settingsRef.current?.showModal();
+            }}
           />
         </div>
       </header>
