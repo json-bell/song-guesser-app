@@ -86,7 +86,8 @@ const GameArea = ({ config }: GameAreaProps) => {
   const { song, savedGame, isAsking } = openGame;
 
   return (
-    <div>
+    // As wide as the page, never as wide as its contents, so the guess box can narrow.
+    <div className="w-full">
       {gameHeader}
       {isAsking ? (
         <>

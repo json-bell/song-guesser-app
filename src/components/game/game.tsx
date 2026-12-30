@@ -182,7 +182,7 @@ const Game = ({ song, savedGame }: GameProps) => {
       )}
       <GuessInput
         isDisabled={guessesInFlight > 0}
-        className="sticky top-0 z-10 my-2 border-2 border-border bg-surface p-[8px] rounded-[8px]"
+        className="my-2 border-2 border-border bg-surface p-[8px] rounded-[8px]"
         onSubmit={(typed) => {
           onWordGuess({
             config: savedGame,
@@ -206,7 +206,7 @@ const Game = ({ song, savedGame }: GameProps) => {
         {shownResponses.length > 0 && (
           <LastGuessSummary pieces={shownGuess} effect={shownEffect} />
         )}
-        {/* Inside the sticky form, so feedback stays visible while scrolled. */}
+        {/* Inside the form, so feedback stays visible while it's pinned. */}
         {guessError && <p className="basis-full text-danger">{guessError}</p>}
       </GuessInput>
       <SavedGuessesStatus missingCount={missingCount} status={savedGuesses} />

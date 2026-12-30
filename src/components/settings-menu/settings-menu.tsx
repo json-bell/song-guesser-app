@@ -16,7 +16,9 @@ import {
   Theme,
   THEME,
 } from "@/libs/displaySettings";
+import { PIN_GUESS_BOX } from "@/libs/pinChoice";
 import {
+  ChoiceValue,
   resetChoices,
   StoredChoice,
   subscribeToChoices,
@@ -53,6 +55,11 @@ const REVEAL_MARK_OPTIONS: RadioOption<RevealMark>[] = [
 const HINT_MARK_OPTIONS: RadioOption<HintMark>[] = [
   { value: "underline", label: "Underline" },
   { value: "outline", label: "Outline" },
+  { value: "off", label: "Off" },
+];
+
+const PIN_OPTIONS: RadioOption<ChoiceValue<typeof PIN_GUESS_BOX>>[] = [
+  { value: "on", label: "On" },
   { value: "off", label: "Off" },
 ];
 
@@ -169,6 +176,12 @@ const SettingsMenu = ({ dialogRef }: SettingsMenuProps) => {
           choice={HINT_MARK}
           legend="Mark hints with:"
           options={HINT_MARK_OPTIONS}
+        />
+        <h3 className="font-bold border-t border-border pt-3">Game settings</h3>
+        <Setting
+          choice={PIN_GUESS_BOX}
+          legend="Keep the guess box on screen:"
+          options={PIN_OPTIONS}
         />
         <div className="flex flex-wrap gap-2 border-t border-border pt-3">
           <button
